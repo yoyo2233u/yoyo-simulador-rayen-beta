@@ -811,6 +811,7 @@
       <button type="button" data-q="sintomas" class="btn-pregunta-rapida bg-white hover:bg-blue-100 border border-slate-300 text-[#18629c] px-2 py-1 rounded text-[10px] font-semibold cursor-pointer">🩺 Síntomas / Caídas</button>
       <button type="button" data-q="adherencia" class="btn-pregunta-rapida bg-white hover:bg-blue-100 border border-slate-300 text-[#18629c] px-2 py-1 rounded text-[10px] font-semibold cursor-pointer">💊 Fármacos / Adherencia</button>
       <button type="button" data-q="funcional_cognitivo" class="btn-pregunta-rapida bg-white hover:bg-blue-100 border border-slate-300 text-[#18629c] px-2 py-1 rounded text-[10px] font-semibold cursor-pointer">🧠 EFAM / MMSE / Ánimo</button>
+      <button type="button" id="btn-abrir-pruebas-motoras" class="bg-amber-50 hover:bg-amber-100 border border-amber-400 text-amber-900 px-2 py-1 rounded text-[10px] font-bold cursor-pointer">⏱️ Unipodal / TUG</button>
     </div>
 
     <!-- Historial de mensajes -->
@@ -821,6 +822,131 @@
       <input type="text" id="input-chat-paciente" placeholder="Converse con el paciente (ej. ¿Cuánta agua toma? ¿Cómo duerme?)..." class="flex-1 border border-slate-300 rounded px-2.5 py-1.5 text-xs focus:outline-none focus:border-[#18629c]" />
       <button type="submit" class="bg-[#18629c] hover:bg-[#124b78] text-white px-3 py-1.5 rounded font-bold cursor-pointer">Enviar</button>
     </form>
+  </div>
+  <!-- ========================================================================= -->
+  <!-- MODAL ANIMADO: ESTACIÓN UNIPODAL Y TIMED UP AND GO (TUG) CON CRONÓMETRO   -->
+  <!-- ========================================================================= -->
+  <div id="modal-pruebas-motoras" class="hidden fixed inset-0 bg-slate-900/60 z-50 flex items-center justify-center p-4 text-xs">
+    <div class="bg-white rounded-xl border-2 border-[#18629c] shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="bg-[#18629c] text-white px-4 py-2.5 flex justify-between items-center">
+        <div class="font-bold text-sm">⏱️ Evaluación Motora EMPAM (Con Cronómetro)</div>
+        <button type="button" id="btn-cerrar-pruebas-motoras" class="text-white hover:bg-blue-800 px-2 py-0.5 rounded font-bold cursor-pointer">✕</button>
+      </div>
+
+      <!-- Selector de Prueba -->
+      <div class="bg-slate-100 border-b border-slate-200 p-2 flex gap-2">
+        <button type="button" id="tab-prueba-unipodal" class="flex-1 py-1.5 px-3 rounded font-bold bg-[#18629c] text-white cursor-pointer">
+          1. Estación Unipodal (Der / Izq)
+        </button>
+        <button type="button" id="tab-prueba-tug" class="flex-1 py-1.5 px-3 rounded font-bold bg-white text-slate-700 border border-slate-300 cursor-pointer">
+          2. Timed Up and Go (3m)
+        </button>
+      </div>
+
+      <div class="p-4 space-y-4">
+        <!-- PANEL 1: ESTACIÓN UNIPODAL -->
+        <div id="panel-anim-unipodal" class="space-y-3">
+          <div class="bg-blue-50 border border-blue-200 rounded p-2 text-[11px] text-blue-900">
+            <strong>Criterio MINSAL:</strong> Pierna flectada en 90° en relación cadera-rodilla. <strong>Normal: ≥ 5 seg</strong> | <strong>Alterado: < 4 seg</strong>.
+          </div>
+
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-3 flex items-center justify-around">
+            <!-- Animación SVG Figura Humana -->
+            <svg viewBox="0 0 120 150" class="w-28 h-36">
+              <!-- Suelo -->
+              <line x1="15" y1="140" x2="105" y2="140" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+              <!-- Cabeza y Tronco -->
+              <g id="svg-unipodal-cuerpo" style="transform-origin: 60px 138px; transition: transform 0.2s;">
+                <circle cx="60" cy="24" r="11" fill="#18629c"/>
+                <line x1="60" y1="35" x2="60" y2="82" stroke="#18629c" stroke-width="5" stroke-linecap="round"/>
+                <!-- Brazos en equilibrio -->
+                <line x1="28" y1="52" x2="92" y2="52" stroke="#18629c" stroke-width="4" stroke-linecap="round"/>
+                <!-- Pierna de apoyo -->
+                <line x1="60" y1="82" x2="60" y2="138" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+                <!-- Pierna flectada 90° (se oculta o baja al perder equilibrio) -->
+                <polyline id="svg-pierna-flectada" points="60,82 84,82 84,112" fill="none" stroke="#0284c7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>
+
+            <!-- Cronómetro y Resultados -->
+            <div class="text-center space-y-2">
+              <div id="unipodal-lado-label" class="text-[11px] font-bold uppercase text-slate-500">Seleccione pie a evaluar</div>
+              <div id="cronometro-unipodal" class="text-4xl font-mono font-extrabold text-[#18629c]">0.0 s</div>
+              <div id="estado-unipodal" class="text-[11px] font-bold px-2.5 py-1 rounded bg-slate-200 text-slate-700">Listo para iniciar</div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="btn-iniciar-unipodal-der" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 rounded font-bold cursor-pointer">
+              ▶ Evaluar Pie Derecho
+            </button>
+            <button type="button" id="btn-iniciar-unipodal-izq" class="bg-sky-600 hover:bg-sky-700 text-white py-2 px-3 rounded font-bold cursor-pointer">
+              ▶ Evaluar Pie Izquierdo
+            </button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-center text-[11px] bg-slate-100 p-2 rounded border">
+            <div><strong>Pie Derecho:</strong> <span id="res-unipodal-der">--</span></div>
+            <div><strong>Pie Izquierdo:</strong> <span id="res-unipodal-izq">--</span></div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: TIMED UP AND GO (TUG) -->
+        <div id="panel-anim-tug" class="hidden space-y-3">
+          <div class="bg-blue-50 border border-blue-200 rounded p-2 text-[11px] text-blue-900">
+            <strong>Criterio MINSAL (3m ida y vuelta):</strong> <strong>Normal: ≤ 10 seg</strong> | <strong>Riesgo leve: 11–20 seg</strong> | <strong>Alto riesgo: > 20 seg</strong>.
+          </div>
+
+          <div class="bg-slate-50 border border-slate-300 rounded-lg p-3 space-y-2">
+            <div class="flex justify-between items-center">
+              <span id="fase-tug-label" class="font-bold text-slate-600">En silla (0 metros)</span>
+              <span id="cronometro-tug" class="text-3xl font-mono font-extrabold text-[#18629c]">0.0 s</span>
+            </div>
+
+            <!-- Pista de 3 metros animada -->
+            <div class="relative h-24 bg-white border border-slate-200 rounded overflow-hidden px-4">
+              <!-- Silla (0m) -->
+              <div class="absolute left-3 bottom-3 text-center">
+                <div class="text-lg">🪑</div>
+                <div class="text-[9px] font-bold text-slate-500">0 m</div>
+              </div>
+              <!-- Línea de pista -->
+              <div class="absolute left-10 right-10 bottom-6 border-b-2 border-dashed border-slate-300"></div>
+              <!-- Paciente caminando -->
+              <div id="avatar-tug" class="absolute bottom-5 transition-all duration-75 text-2xl" style="left: 12%;">
+                🚶
+              </div>
+              <!-- Cono (3m) -->
+              <div class="absolute right-3 bottom-3 text-center">
+                <div class="text-lg">⚠️</div>
+                <div class="text-[9px] font-bold text-slate-500">3 m</div>
+              </div>
+            </div>
+
+            <div id="estado-tug" class="text-center text-[11px] font-bold py-1 px-2 rounded bg-slate-200 text-slate-700">
+              Presione iniciar para cronometrar recorrido
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" id="btn-iniciar-tug" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 px-3 rounded font-bold cursor-pointer">
+              ▶ Iniciar Timed Up and Go
+            </button>
+            <button type="button" id="btn-detener-tug" class="bg-slate-600 hover:bg-slate-700 text-white py-2 px-3 rounded font-bold cursor-pointer">
+              ⏹ Detener
+            </button>
+          </div>
+        </div>
+
+        <!-- Botón para guardar automáticamente en EMPAM -->
+        <div class="pt-2 border-t flex justify-between items-center">
+          <span class="text-[10px] text-slate-500">Los valores medidos se cargan en EMPAM</span>
+          <button type="button" id="btn-guardar-motoras-empam" class="bg-[#18629c] hover:bg-[#124b78] text-white px-3 py-1.5 rounded font-bold cursor-pointer">
+            💾 Pasar Tiempos a EMPAM
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ========================================================================= -->
@@ -3204,8 +3330,8 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
         document.getElementById("cv-microalb").addEventListener("input", calcRenal);
         document.getElementById("cv-creaturi").addEventListener("input", calcRenal);
 
-      // =====================================================================
-      // 2. FORMULARIO MAESTRO: EMPAM — Hereda EFAM A/B, MMSE, Yesavage, Barthel
+     // =====================================================================
+      // 2. FORMULARIO MAESTRO: EMPAM — Hereda EFAM A/B, MMSE, Yesavage, Barthel, Motoras y AUDIT
       // =====================================================================
       } else if (formId === "form-empam") {
         const valEfamA = res.efamA ? res.efamA.puntaje : (b.efamA || "");
@@ -3214,11 +3340,15 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
         const valYesavage = res.yesavage
           ? (res.yesavage.puntaje >= 6 ? "Sospecha Depresión (>=6 pts)" : "Normal (0-5 pts)")
           : (b.yesavage || "Normal (0-5 pts)");
+        const valUnipodal = res.motoras?.unipodalTexto || b.unipodal || "";
+        const valTug = (res.motoras?.tug !== undefined && res.motoras?.tug !== "")
+          ? res.motoras.tug
+          : (b.tug || "");
 
         cuerpo.innerHTML = `
           <div class="space-y-4">
             <div class="bg-blue-50 border border-blue-200 rounded p-2.5 text-xs text-blue-900">
-              <strong>Herencia activa:</strong> Los puntajes de EFAM, MMSE, Yesavage y Barthel se cargan automáticamente cuando aplicas esos instrumentos.
+              <strong>Herencia activa:</strong> Los puntajes de EFAM, MMSE, Yesavage, Barthel, Unipodal/TUG y AUDIT se cargan automáticamente cuando aplicas esos instrumentos.
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-blue-50/70 border border-blue-200 p-3 rounded">
@@ -3243,11 +3373,23 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
               </div>
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Estación Unipodal (seg)</label>
-                <input type="text" data-f="unipodal" value="${b.unipodal || ""}" placeholder="Normal >= 5 seg" class="w-full border rounded p-1.5 bg-white" />
+                <div class="flex gap-1.5">
+                  <input type="text" data-f="unipodal" value="${valUnipodal}" placeholder="Normal >= 5 seg" class="w-full border rounded p-1.5 ${res.motoras?.unipodalTexto ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                  <button type="button" onclick="document.getElementById('modal-pruebas-motoras').classList.remove('hidden'); document.getElementById('tab-prueba-unipodal').click();" class="shrink-0 text-[11px] bg-amber-50 border border-amber-400 text-amber-900 hover:bg-amber-100 font-semibold px-2 rounded cursor-pointer">
+                    ⏱️ Medir
+                  </button>
+                </div>
+                ${res.motoras?.unipodalTexto ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado desde cronómetro</span>` : ""}
               </div>
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Time Up and Go - TUG (seg)</label>
-                <input type="number" data-f="tug" value="${b.tug || ""}" placeholder="<=10s Normal | >=11s Riesgo" class="w-full border rounded p-1.5 bg-white" />
+                <div class="flex gap-1.5">
+                  <input type="number" data-f="tug" value="${valTug}" placeholder="<=10s Normal | >=11s Riesgo" class="w-full border rounded p-1.5 ${(res.motoras?.tug !== undefined && res.motoras?.tug !== '') ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                  <button type="button" onclick="document.getElementById('modal-pruebas-motoras').classList.remove('hidden'); document.getElementById('tab-prueba-tug').click();" class="shrink-0 text-[11px] bg-amber-50 border border-amber-400 text-amber-900 hover:bg-amber-100 font-semibold px-2 rounded cursor-pointer">
+                    ⏱️ TUG
+                  </button>
+                </div>
+                ${(res.motoras?.tug !== undefined && res.motoras?.tug !== '') ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado desde cronómetro</span>` : ""}
               </div>
               <div>
                 <label class="block font-bold text-slate-700 mb-1">Caídas en último año *</label>
@@ -3292,12 +3434,32 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
             </div>
           </div>
         `;
-
       // =====================================================================
-      // 3. FORMULARIO MAESTRO: EMPA — Hereda AUDIT
+      // 3. FORMULARIO MAESTRO: EMPA — Hereda AUDIT y filtra por sexo
       // =====================================================================
       } else if (formId === "form-empa") {
         const valAudit = res.audit ? res.audit.puntaje : (b.audit || "");
+        const esMujer = pac.sexo === "Femenino";
+
+        const camposFemeninos = esMujer ? `
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Estado PAP (Mujeres 25 - 64 años)</label>
+              <select data-f="pap" class="w-full border rounded p-1.5 bg-white">
+                <option value="No aplica" ${b.pap === "No aplica" ? "selected" : ""}>No aplica</option>
+                <option value="Vigente" ${b.pap === "Vigente" ? "selected" : ""}>Vigente (<3 años)</option>
+                <option value="Atrasado / Se deriva" ${b.pap === "Atrasado / Se deriva" ? "selected" : ""}>Atrasado / Se deriva a toma</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Estado Mamografía (Mujeres 50 - 69 años)</label>
+              <select data-f="mamografia" class="w-full border rounded p-1.5 bg-white">
+                <option value="No aplica" ${b.mamografia === "No aplica" ? "selected" : ""}>No aplica</option>
+                <option value="Vigente" ${b.mamografia === "Vigente" ? "selected" : ""}>Vigente (<2 años)</option>
+                <option value="Atrasada / Se solicita" ${b.mamografia === "Atrasada / Se solicita" ? "selected" : ""}>Atrasada / Se solicita orden</option>
+              </select>
+            </div>
+        ` : "";
+
         cuerpo.innerHTML = `
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-blue-50/70 border border-blue-200 p-3 rounded">
             <div>
@@ -3329,22 +3491,7 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
               <label class="block font-bold text-slate-700 mb-1">Glicemia en ayunas (mg/dL)</label>
               <input type="number" data-f="glicemia" value="${b.glicemia || ""}" placeholder="Normal < 100 mg/dL" class="w-full border rounded p-1.5 bg-white" />
             </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Estado PAP (si corresponde)</label>
-              <select data-f="pap" class="w-full border rounded p-1.5 bg-white">
-                <option value="No aplica" ${b.pap === "No aplica" ? "selected" : ""}>No aplica</option>
-                <option value="Vigente" ${b.pap === "Vigente" ? "selected" : ""}>Vigente (<3 años)</option>
-                <option value="Atrasado / Se deriva" ${b.pap === "Atrasado / Se deriva" ? "selected" : ""}>Atrasado / Se deriva a toma</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Estado Mamografía (50 - 69 años)</label>
-              <select data-f="mamografia" class="w-full border rounded p-1.5 bg-white">
-                <option value="No aplica" ${b.mamografia === "No aplica" ? "selected" : ""}>No aplica</option>
-                <option value="Vigente" ${b.mamografia === "Vigente" ? "selected" : ""}>Vigente (<2 años)</option>
-                <option value="Atrasada / Se solicita" ${b.mamografia === "Atrasada / Se solicita" ? "selected" : ""}>Atrasada / Se solicita orden</option>
-              </select>
-            </div>
+            ${camposFemeninos}
             <div>
               <label class="block font-bold text-slate-700 mb-1">Consejería Preventiva Realizada</label>
               <select data-f="consejeria" class="w-full border rounded p-1.5 bg-white">
@@ -3354,7 +3501,6 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
             </div>
           </div>
         `;
-
       // =====================================================================
       // 4. INSTRUMENTO: ERUPD (PIE DIABÉTICO)
       // =====================================================================
@@ -4162,11 +4308,27 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
     }
 
     function responderComoPaciente(pac, preguntaTexto, claveRapida = null) {
-      const ent = pac.casoClinico.entrevista;
+      const ent = pac.casoClinico.entrevista || {};
+      const tens = pac.casoClinico.precontrolTENS || {};
+      const lab = pac.casoClinico.laboratorio || {};
       const normalizar = (str) => (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
       const q = normalizar(preguntaTexto);
+      const tiene = (palabras) => palabras.some(p => q.includes(p));
 
-      // Extrae solo las oraciones relacionadas con el tema puntual dentro de un bloque largo
+      // Detecta características clínicas del caso activo para responder coherente a cada ítem
+      const textoCaso = normalizar(JSON.stringify(pac.casoClinico));
+      const esMujer = pac.sexo === "Femenino";
+      const tieneRiesgoCaidas = tieneTexto(["caida", "mareo", "inestable", "equilibrio", "baston", "andador", "artrosis", "dolor de rodilla", "dolor de cadera"]);
+      const tieneAnimoBajo = tieneTexto(["triste", "pena", "desanim", "depres", "solo", "soledad", "llora", "angustia", "preocupad", "viud", "duelo", "sin ganas"]);
+      const tieneFallaMemoria = tieneTexto(["olvida", "memoria", "desorient", "confund", "deterioro cognitivo", "mmse alterado"]);
+      const tieneDependencia = tieneTexto(["ayuda para", "dependiente", "silla de ruedas", "postrado", "no puede solo", "cuidador"]);
+      const bebeAlcohol = !tieneTexto(["no bebe", "no toma alcohol", "nunca toma", "abstemio", "cero alcohol"]);
+      const fumaActivo = tieneTexto(["fuma", "fumador", "cigarro", "tabaco"]) && !tieneTexto(["no fuma", "nunca ha fumado", "ex fumador"]);
+
+      function tieneTexto(lista) {
+        return lista.some(k => textoCaso.includes(k));
+      }
+
       const extraerOraciones = (textoCompleto, clavesTema) => {
         if (!textoCompleto) return "";
         const oraciones = textoCompleto.split(/(?<=[.!?])\s+/);
@@ -4177,15 +4339,31 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
         return filtradas.length > 0 ? filtradas.join(" ").trim() : textoCompleto;
       };
 
-      // 1. Los botones rápidos entregan el resumen completo de su categoría
+      const limpiarTamizajePorSexo = (texto) => {
+        if (!texto) return "";
+        if (esMujer) return texto;
+        return texto
+          .split(/(?<=[.!?])\s+/)
+          .filter(oracion => {
+            const norm = normalizar(oracion);
+            return !norm.includes("pap") && !norm.includes("papanicolaou") && !norm.includes("mamograf");
+          })
+          .join(" ")
+          .trim();
+      };
+
+      // 1. BOTONES RÁPIDOS DE RESUMEN
       if (claveRapida === "presentacion") return `${ent.presentacion} ${ent.trabajo_familia}`;
       if (claveRapida === "alimentacion") return `${ent.alimentacion} ${ent.liquidos_agua}`;
       if (claveRapida === "actividad_habitos") return `${ent.actividad_habitos} ${ent.sueno_estres}`;
       if (claveRapida === "sintomas") return `${ent.sintomas} ${ent.sintomas_dm} ${ent.pies_podologia}`;
       if (claveRapida === "adherencia") return `${ent.adherencia} ${ent.automonitoreo}`;
-      if (claveRapida === "funcional_cognitivo") return `${ent.funcional_cognitivo} ${ent.tamizajes_empa || ent.vacunas_pacam || ""}`;
+      if (claveRapida === "funcional_cognitivo") {
+        const tamizaje = limpiarTamizajePorSexo(ent.tamizajes_empa || ent.vacunas_pacam || "");
+        return `${ent.funcional_cognitivo} ${tamizaje}`.trim();
+      }
 
-      // 2. Si el mito está activo, revisamos si el profesional lo resolvió
+      // 2. RESOLUCIÓN DE MITO FINAL
       if (pac.datosActuales.mitoMostrado && !pac.datosActuales.mitoResuelto) {
         const mito = pac.casoClinico.mitoFinal;
         const acerto = mito.palabrasClaveEducacion.some(k => q.includes(normalizar(k)));
@@ -4195,132 +4373,276 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
         }
       }
 
-      // 3. Respuestas granulares por tema específico (no mezcla hábitos distintos)
-      const tiene = (palabras) => palabras.some(p => q.includes(p));
+      // =====================================================================
+      // 3. PREGUNTAS ÍTEM POR ÍTEM DE LOS FORMULARIOS MINSAL
+      // =====================================================================
 
-      // --- Alcohol / AUDIT (solo responde sobre alcohol) ---
-      if (tiene(["alcohol", "trago", "cerveza", "vino", "copete", "pisco", "ron", "whisky", "licor", "embriag", "curado", "audit", "bebida alcoholica", "toma alcohol", "bebe alcohol"])) {
+      // --- A) CUESTIONARIO AUDIT (Preguntas 1 a 10) ---
+      if (tiene(["con que frecuencia consume", "frecuencia toma alcohol", "consume alguna bebida alcoholica", "toma alcohol"])) {
         if (ent.alcohol) return ent.alcohol;
-        return extraerOraciones(ent.actividad_habitos, [
-          "alcohol", "trago", "cerveza", "vino", "copete", "pisco", "ron", "licor", "bebe", "bebida", "tomo", "toma", "brindis", "fin de semana", "fines de semana", "social"
-        ]);
+        return extraerOraciones(ent.actividad_habitos, ["alcohol", "trago", "cerveza", "vino", "copete", "pisco", "ron", "licor", "bebe", "tomo", "toma"]);
+      }
+      if (tiene(["cuantos tragos", "cuanto toma", "cantidad de tragos", "dia de consumo normal"])) {
+        if (!bebeAlcohol) return "Como le decía, no tomo nada de alcohol, así que cero tragos.";
+        return extraerOraciones(ent.actividad_habitos, ["trago", "cerveza", "vino", "vaso", "lata", "botella", "copete", "alcohol"]) || "Cuando tomo, suelen ser unos 2 a 3 tragos en la ocasión.";
+      }
+      if (tiene(["5 o mas tragos", "cinco o mas tragos", "cinco tragos", "toma mucho en un dia", "se emborracha"])) {
+        if (!bebeAlcohol) return "Nunca, porque no consumo alcohol.";
+        return "La verdad eso pasa muy rara vez, quizá en alguna fiesta familiar grande menos de una vez al mes.";
+      }
+      if (tiene(["incapaz de parar", "parar de beber", "parar de tomar", "no puede parar"])) {
+        return bebeAlcohol ? "No, cuando digo hasta aquí llego, paro sin problema." : "No tomo alcohol, así que nunca me ha pasado.";
+      }
+      if (tiene(["hacer lo que se esperaba", "dejo de hacer", "responsabilidades por beber", "por haber bebido"])) {
+        return "Nunca me ha pasado eso, siempre cumplo con mis cosas.";
+      }
+      if (tiene(["beber en ayunas", "tomar en ayunas", "recuperarse despues", "para la cana"])) {
+        return "No, jamás he tomado en ayunas para recuperarme.";
+      }
+      if (tiene(["remordimiento", "culpa despues de haber bebido", "sentimientos de culpa"])) {
+        return "No, nunca he sentido culpa ni remordimientos por tomar.";
+      }
+      if (tiene(["no ha podido recordar", "recordar lo que sucedio", "laguna", "olvida lo que paso"])) {
+        return "No, siempre me acuerdo de todo perfectamente.";
+      }
+      if (tiene(["resultado herido", "herido porque usted", "accidente por beber"])) {
+        return "No, nunca nadie ha salido herido por eso.";
+      }
+      if (tiene(["familiar", "amigo", "profesional"]) && tiene(["preocupacion", "deje de beber", "sugerido que deje"])) {
+        return "No, nadie de mi familia ni ningún médico me ha dicho que deje de beber.";
       }
 
-      // --- Tabaco / Cigarro (solo responde sobre tabaquismo) ---
-      if (tiene(["fuma", "cigarro", "tabaco", "cajetilla", "nicotina", "pipa", "vaper", "ipa"])) {
+      // --- B) ESCALA DE DEPRESIÓN GERIÁTRICA DE YESAVAGE (15 ítems) ---
+      if (tiene(["satisfecho con su vida", "satisfecho de su vida", "satisfecha con su vida", "satisfecha de su vida"])) {
+        return tieneAnimoBajo ? "A veces siento que no tanto como antes, me cuesta disfrutar las cosas." : "Sí, en general estoy conforme y satisfecho con mi vida.";
+      }
+      if (tiene(["abandonando", "actividades e intereses", "dejado de hacer cosas", "intereses"])) {
+        return tieneAnimoBajo ? "Sí, he ido dejando varias cosas que antes me gustaban hacer." : "No, sigo haciendo mis cosas habituales de siempre.";
+      }
+      if (tiene(["aburre a menudo", "se aburre"])) {
+        return tieneAnimoBajo ? "Sí, últimamente paso hartos ratos aburrido sin saber qué hacer." : "No, siempre encuentro en qué entretenerme.";
+      }
+      if (tiene(["vida esta vacia", "vida vacia", "siente vacia"])) {
+        return tieneAnimoBajo ? "A ratos sí me siento un poco vacío, sobre todo cuando estoy solo." : "No, para nada, mi vida está llena con mi familia y mis rutinas.";
+      }
+      if (tiene(["buen animo", "animo la mayor parte"])) {
+        return tieneAnimoBajo ? "La verdad no siempre, ando más bien decaído varios días." : "Sí, casi siempre ando de buen ánimo.";
+      }
+      if (tiene(["miedo que le pueda ocurrir algo malo", "miedo que le pase algo malo", "temor a algo malo"])) {
+        return tieneAnimoBajo ? "Sí, a veces me da susto que me pase algo de salud o quedarme solo." : "No, trato de vivir tranquilo sin andar con ese miedo.";
+      }
+      if (tiene(["contento la mayor parte", "contenta la mayor parte", "feliz la mayor parte"])) {
+        return tieneAnimoBajo ? "Últimamente me cuesta estar contento todo el tiempo." : "Sí, la mayor parte del tiempo estoy contento.";
+      }
+      if (tiene(["desvalido", "desvalida", "desamparado", "indefenso"])) {
+        return tieneAnimoBajo ? "Sí, a veces siento que no puedo valerme por mí mismo como antes." : "No, todavía me siento capaz de hacer mis cosas.";
+      }
+      if (tiene(["quedarse en casa", "prefiere quedarse en casa", "salir a hacer otras cosas"])) {
+        return tieneAnimoBajo ? "Sí, prefiero quedarme encerrado en la casa antes que salir." : "Me gusta salir a caminar o conversar cuando puedo, no me encierro.";
+      }
+      if (tiene(["mas problemas con su memoria", "problemas con su memoria que la mayoria", "memoria que los demas"])) {
+        return tieneFallaMemoria ? "Sí, siento que se me olvidan más las cosas que a otras personas de mi edad." : "No, creo que tengo la memoria normal para mi edad.";
+      }
+      if (tiene(["maravilloso estar vivo", "maravilloso estar viva", "lindo estar vivo"])) {
+        return "Sí, a pesar de los achaques, agradezco estar vivo cada día.";
+      }
+      if (tiene(["muy inutil", "siente inutil", "se siente inutil"])) {
+        return tieneAnimoBajo ? "A veces sí me siento un poco inútil cuando no puedo ayudar en la casa." : "No, para nada, siempre busco en qué aportar.";
+      }
+      if (tiene(["lleno de energias", "llena de energias", "con energia"])) {
+        return tieneAnimoBajo ? "No, me siento bastante cansado y con poca energía." : "Sí, todavía tengo buena energía durante el día.";
+      }
+      if (tiene(["sin esperanzas", "sin esperanza", "situacion sin esperanza"])) {
+        return tieneAnimoBajo ? "A veces siento que las cosas no van a mejorar mucho." : "No, siempre tengo esperanza de estar bien.";
+      }
+      if (tiene(["mayoria esta mejor que usted", "otros estan mejor que usted"])) {
+        return tieneAnimoBajo ? "Sí, veo que otros están mucho mejor de salud y ánimo que yo." : "No me comparo, cada uno tiene lo suyo y yo estoy bien.";
+      }
+
+      // --- C) EFAM PARTE A / B Y BARTHEL (Funcionalidad y Pruebas Físicas) ---
+      if (tiene(["banarse", "ducharse", "lavarse solo", "entra y sale solo del bano"])) {
+        return tieneDependencia ? "Necesito un poco de ayuda para entrar y salir de la ducha por seguridad." : "Me baño y me ducho completamente solo, sin ayuda.";
+      }
+      if (tiene(["manejar su propio dinero", "maneja su dinero", "plata", "cuentas", "pagar"])) {
+        return tieneFallaMemoria ? "Me cuesta un poco sacar cuentas grandes, así que me ayuda un familiar." : "Yo mismo manejo mi plata, voy a cobrar y pago mis cuentas sin problema.";
+      }
+      if (tiene(["tomar sus medicamentos", "toma solo sus remedios", "administra sus medicamentos"])) {
+        return tieneFallaMemoria ? "A veces me los tienen que dejar ordenados porque si no me confundo con las horas." : "Yo me tomo mis medicamentos solo, me sé los horarios.";
+      }
+      if (tiene(["prepara su comida", "preparar su comida", "cocina solo", "cocinar"])) {
+        return tieneDependencia ? "Me ayudan a cocinar porque me canso mucho de pie." : "Yo planifico y preparo mi comida sin problema.";
+      }
+      if (tiene(["tareas de la casa", "quehaceres", "aseo de la casa"])) {
+        return tieneDependencia ? "Hago las cosas livianas no más, para el aseo pesado me ayudan." : "Hago todas las tareas de mi casa sin ayuda.";
+      }
+      if (tiene(["escolaridad", "cuantos anos estudio", "hasta que curso", "estudios"])) {
+        return ent.escolaridad || "Estudié hasta 8° básico (8 años de escolaridad).";
+      }
+      if (tiene(["brazos extendidos", "sobre su cabeza", "tome un objeto arriba", "levantar los brazos"])) {
+        return "*(Levanta ambos brazos por encima de la cabeza y toma el objeto sin dificultad)* Listo, no me duele ni me cuesta.";
+      }
+      if (tiene(["encuclill", "agach", "objeto desde el suelo", "levantese", "recoger del suelo"])) {
+        return tieneRiesgoCaidas
+          ? "*(Se agacha con cuidado apoyándose en la silla y le cuesta un poco incorporarse)* Me tiran un poco las rodillas al levantarme."
+          : "*(Se encuclilla, recoge el objeto del suelo y se pone de pie sin dificultad)* Ahí está, sin problema.";
+      }
+      if (tiene(["comer solo", "cortar la carne", "alimentarse"])) {
+        return "Como completamente solo, corto mi comida sin problema.";
+      }
+      if (tiene(["vestirse", "abotonarse", "atarse los zapatos", "ponerse la ropa"])) {
+        return tieneDependencia ? "Me cuesta un poco abrocharme los zapatos, en eso me ayudan." : "Me visto y me pongo los zapatos completamente solo.";
+      }
+      if (tiene(["arreglarse", "peinarse", "afeitarse", "lavarse la cara"])) {
+        return "Me lavo la cara, me peino y me arreglo solo todos los días.";
+      }
+      if (tiene(["usar el wc", "ir al bano solo", "trasladarse", "sillon a la cama", "50 metros", "escalones", "escaleras"])) {
+        return tieneRiesgoCaidas
+          ? "Camino solo dentro de la casa, pero para subir escaleras o distancias largas prefiero afirmarme o ir acompañado."
+          : "Camino solo sin problema, subo escaleras y me muevo independiente.";
+      }
+      if (tiene(["lee diario", "lee revista", "lee libro", "lectura"])) {
+        return tieneFallaMemoria ? "Casi nunca leo ahora, me canso rápido." : "Sí, leo el diario o algún libro casi todos los días.";
+      }
+      if (tiene(["nervioso", "angustiado", "ansioso"]) && tiene(["ultimo mes", "mes", "siente", "sentido"])) {
+        return extraerOraciones(ent.sueno_estres, ["nervios", "angustia", "ansiedad", "preocupad", "estres", "tranquil"]);
+      }
+
+      // --- D) MMSE ABREVIADO (Ítems 1 a 6) ---
+      if (tiene(["fecha de hoy", "que dia es hoy", "dia de la semana", "dia del mes", "en que mes", "en que ano"])) {
+        const hoy = new Date();
+        const dias = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+        const meses = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+        if (tieneFallaMemoria) {
+          return `Mmh... creo que hoy es ${dias[hoy.getDay()]}, pero el número del día exacto no me acuerdo bien... estamos en ${meses[hoy.getMonth()]} del ${hoy.getFullYear() - 1}, ¿o ${hoy.getFullYear()}?`;
+        }
+        return `Hoy es ${dias[hoy.getDay()]} ${hoy.getDate()} de ${meses[hoy.getMonth()]} del ${hoy.getFullYear()}.`;
+      }
+      if (tiene(["arbol", "mesa", "avion", "tres objetos", "3 objetos", "3 palabras", "nombrare 3 objetos"])) {
+        return tieneFallaMemoria ? "Árbol, mesa... y la tercera se me fue." : "Árbol, mesa, avión.";
+      }
+      if (tiene(["atras para adelante", "al reves", "1 3 5 7 9", "13579", "repita los numeros"])) {
+        return tieneFallaMemoria ? "9, 7, 5... y ahí me enredé." : "9, 7, 5, 3, 1.";
+      }
+      if (tiene(["papel", "mano derecha", "doblelo", "sobre las piernas"])) {
+        return tieneFallaMemoria
+          ? "*(Toma el papel con la mano derecha y lo deja sobre las piernas sin doblarlo)*"
+          : "*(Toma el papel con su mano derecha, lo dobla por la mitad con ambas manos y lo coloca sobre sus piernas correctamente)*";
+      }
+      if (tiene(["palabras que le dije", "objetos mencionados", "cuales recuerda", "serie de 3 palabras"])) {
+        return tieneFallaMemoria ? "Me acuerdo del árbol no más, las otras dos se me olvidaron." : "Eran árbol, mesa y avión.";
+      }
+      if (tiene(["copie este dibujo", "copiar el dibujo", "circulos", "pentagonos"])) {
+        return tieneFallaMemoria
+          ? "*(Dibuja dos figuras separadas que no se cruzan bien)* Ahí hice lo que pude."
+          : "*(Copia el dibujo correctamente con las dos figuras cruzándose en el centro)* Listo, ahí está copiado.";
+      }
+
+      // --- E) EMPA / EMPAM / PSCV / ERUPD (Preguntas dirigidas) ---
+      if (tiene(["quiere dejar de fumar", "dejar el cigarro", "intentado dejar de fumar"])) {
+        if (!fumaActivo) return "Como le comenté, yo no fumo.";
+        return "La verdad lo he pensado, pero me cuesta harto por la ansiedad; si me ayudan en el consultorio lo intentaría.";
+      }
+      if (tiene(["cuantos cigarros", "cigarrillos por dia", "anos fumando", "indice paquete"])) {
+        if (!fumaActivo) return "No fumo, 0 cigarros.";
+        return extraerOraciones(ent.actividad_habitos, ["fuma", "fumo", "cigarro", "tabaco", "cajetilla", "anos"]) || "Fumo unos 5 a 10 cigarros al día desde hace varios años.";
+      }
+      if (tiene(["tos productiva", "tos con flema", "mas de 15 dias", "tos hace", "baciloscopia"])) {
+        return "No, no he tenido tos con flema por más de 15 días.";
+      }
+      if (tiene(["quien lo apoye", "tiene quien lo apoye", "red de apoyo", "soledad", "quien lo ayuda"])) {
+        return ent.trabajo_familia || "Sí, cuento con el apoyo de mi familia cuando tengo algún problema de salud.";
+      }
+      if (tiene(["baja de peso", "bajado de peso", "perdido peso", "peso involuntaria"])) {
+        return "No, mi peso se ha mantenido más o menos igual los últimos 6 meses.";
+      }
+      if (tiene(["maltrato", "tratan mal", "pegan", "gritan", "abuso"])) {
+        return "No, para nada, en mi casa me tratan con mucho respeto y cariño.";
+      }
+      if (tiene(["dolor de cadera", "dolor de rodilla", "dolor de hombro", "dolor de espalda", "temblor", "audicion", "escucha bien", "alteracion visual", "ve bien"])) {
+        return extraerOraciones(`${ent.sintomas} ${ent.funcional_cognitivo || ""}`, ["dolor", "rodilla", "cadera", "espalda", "hombro", "temblor", "vista", "ojo", "lentes", "escuch", "oido", "audicion"]) || "Solo los dolores articulares propios de la edad, uso lentes para leer de cerca y escucho bien.";
+      }
+      if (tiene(["infarto", "iam", "acv", "ataque cerebral", "derrame", "ceguera", "amputacion"])) {
+        return ent.antecedentes_quir_fam || "No, nunca me ha dado un infarto ni un accidente vascular, ni he tenido amputaciones.";
+      }
+      if (tiene(["ulcera", "herida en el pie", "monofilamento", "sensibilidad", "hormigueo", "calzado", "podologo", "callo"])) {
+        return ent.pies_podologia || "Reviso mis pies seguido, no tengo heridas ni úlceras y siento bien cuando me tocan.";
+      }
+      if (tiene(["menopausia", "talla maxima", "bochornos", "climaterio"])) {
+        if (!esMujer) return "Eso corresponde a salud de la mujer, no aplica en mi caso.";
+        return "Tuve mi menopausia alrededor de los 50 años, sin mayores complicaciones.";
+      }
+
+      // =====================================================================
+      // 4. TEMAS GENERALES GRANULARES (Sin mezclar hábitos distintos)
+      // =====================================================================
+      if (tiene(["fuma", "cigarro", "tabaco", "cajetilla", "nicotina", "vaper"])) {
         if (ent.tabaco) return ent.tabaco;
-        return extraerOraciones(ent.actividad_habitos, [
-          "fuma", "fumo", "cigarro", "tabaco", "cajetilla", "humo", "ex fumador", "deje de fumar"
-        ]);
+        return extraerOraciones(ent.actividad_habitos, ["fuma", "fumo", "cigarro", "tabaco", "cajetilla", "humo", "ex fumador", "deje de fumar"]);
       }
-
-      // --- Actividad Física / Ejercicio (solo responde sobre ejercicio) ---
-      if (tiene(["ejercicio", "camina", "deporte", "actividad fisica", "sedentario", "gimnasio", "trota", "bicicleta", "movimiento"])) {
+      if (tiene(["ejercicio", "camina", "deporte", "actividad fisica", "sedentario", "gimnasio", "trota", "bicicleta", "150 min"])) {
         if (ent.actividad_fisica) return ent.actividad_fisica;
-        return extraerOraciones(ent.actividad_habitos, [
-          "ejercicio", "camina", "camino", "deporte", "actividad", "sedentario", "gimnasio", "trota", "bicicleta", "canso", "fisica"
-        ]);
+        return extraerOraciones(ent.actividad_habitos, ["ejercicio", "camina", "camino", "deporte", "actividad", "sedentario", "gimnasio", "canso", "fisica"]);
       }
-
-      // --- Hábitos en general (solo si pregunta explícitamente por "hábitos") ---
       if (tiene(["habito"])) {
         return ent.actividad_habitos;
       }
-
-      // --- Agua / Líquidos (separado de orina/deposiciones) ---
       if (tiene(["agua", "liquido", "sed", "hidratacion"])) {
         return ent.liquidos_agua;
       }
-
-      // --- Orina / Deposiciones (separado de agua) ---
       if (tiene(["orina", "bano", "pipi", "estrenimiento", "deposicion", "caca", "nicturia", "poliuria", "disuria"])) {
         return ent.eliminacion;
       }
-
-      // --- Alimentación / Dieta ---
       if (tiene(["come", "comida", "alimenta", "desayuno", "almuerzo", "cena", "once", "pan", "sal", "fruta", "verdura", "bebida", "azucar", "dulce", "dieta"])) {
         return ent.alimentacion;
       }
-
-      // --- Fármacos / Adherencia (separado de automonitoreo) ---
       if (tiene(["pastilla", "remedio", "medicamento", "tratamiento", "dosis", "farmaco", "insulina", "metformina", "losartan", "enalapril", "atorvastatina", "aspirina", "olvida tomar", "adherencia"])) {
         return ent.adherencia;
       }
-
-      // --- Automonitoreo Presión / HGT ---
       if (tiene(["presion", "glicemia", "hemoglucotest", "hgt", "maquina", "toma la presion", "mide el azucar"])) {
         return ent.automonitoreo;
       }
-
-      // --- Pies / Podología ---
-      if (tiene(["pie", "callo", "zapato", "hormigueo", "una", "podologo", "herida", "calzado", "monofilamento", "ulcera"])) {
-        return ent.pies_podologia;
-      }
-
-      // --- Caídas / Equilibrio ---
       if (tiene(["caida", "caido", "tropiezo", "equilibrio", "inestable", "tug", "unipodal"])) {
-        return extraerOraciones(`${ent.sintomas} ${ent.funcional_cognitivo || ""}`, [
-          "caida", "caido", "caer", "tropiezo", "equilibrio", "mareo", "inestable"
-        ]);
+        return extraerOraciones(`${ent.sintomas} ${ent.funcional_cognitivo || ""}`, ["caida", "caido", "caer", "tropiezo", "equilibrio", "mareo", "inestable"]);
       }
-
-      // --- Síntomas generales / Descompensación ---
       if (tiene(["dolor", "pecho", "sintoma", "mareo", "cansancio", "fatiga", "vista", "ojo", "borroso", "cabeza", "molestia", "disnea", "palpitacion"])) {
         return `${ent.sintomas} ${ent.sintomas_dm || ""}`.trim();
       }
-
-      // --- Sueño (separado de ánimo/estrés) ---
       if (tiene(["duerme", "sueno", "insomnio", "despierta", "dormir", "descansa", "siesta"])) {
-        return extraerOraciones(ent.sueno_estres, [
-          "duerme", "duermo", "sueno", "insomnio", "despierta", "despierto", "dormir", "descans", "noche", "horas"
-        ]);
+        return extraerOraciones(ent.sueno_estres, ["duerme", "duermo", "sueno", "insomnio", "despierta", "despierto", "dormir", "descans", "noche", "horas"]);
       }
-
-      // --- Ánimo / Estrés / Depresión (separado de sueño) ---
-      if (tiene(["animo", "triste", "estres", "preocupado", "nervioso", "ansiedad", "angustia", "pena", "deprimid", "yesavage", "llora"])) {
-        return extraerOraciones(ent.sueno_estres, [
-          "animo", "triste", "estres", "preocupad", "nervios", "ansiedad", "angustia", "pena", "deprimid", "llor", "tranquil"
-        ]);
+      if (tiene(["animo", "triste", "estres", "preocupado", "pena", "deprimid", "yesavage", "llora"])) {
+        return extraerOraciones(ent.sueno_estres, ["animo", "triste", "estres", "preocupad", "nervios", "ansiedad", "angustia", "pena", "deprimid", "llor", "tranquil"]);
       }
-
-      // --- Funcionalidad / Memoria ---
-      if (tiene(["memoria", "olvida", "solo", "ayuda", "vestir", "banar", "dinero", "independiente", "funcional", "efam", "mmse", "barthel"])) {
+      if (tiene(["memoria", "olvida", "solo", "ayuda", "independiente", "funcional", "efam", "mmse", "barthel"])) {
         return ent.funcional_cognitivo;
       }
-
-      // --- Vacunas / Tamizajes preventivos ---
-      if (tiene(["vacuna", "influenza", "neumococo", "empa", "empam", "pacam", "leche", "mamografia", "pap"])) {
-        return ent.tamizajes_empa || ent.vacunas_pacam || "Respecto a vacunas y controles preventivos, tendría que revisar mi carnet.";
+      if (tiene(["mamografia", "pap", "papanicolaou"])) {
+        if (!esMujer) return "Eso es un examen preventivo para mujeres, a mí no me corresponde.";
+        return ent.tamizajes_empa || "Tendría que revisar mi carnet preventivo para ver la fecha exacta.";
       }
-
-      // --- Saludo / Motivo de consulta ---
+      if (tiene(["vacuna", "influenza", "neumococo", "empa", "empam", "pacam", "leche"])) {
+        const tamizaje = limpiarTamizajePorSexo(ent.tamizajes_empa || ent.vacunas_pacam || "");
+        return tamizaje || "Respecto a vacunas y controles preventivos, tendría que revisar mi carnet.";
+      }
       if (tiene(["hola", "buenos dias", "buenas tardes", "como esta", "motivo", "viene", "nombre", "edad"])) {
         return ent.presentacion;
       }
-
-      // --- Familia / Trabajo / Red de apoyo ---
-      if (tiene(["familia", "vive", "trabaja", "trabajo", "hijo", "espos", "marido", "senora", "acompanado", "red de apoyo"])) {
+      if (tiene(["familia", "vive", "trabaja", "trabajo", "hijo", "espos", "marido", "senora", "acompanado"])) {
         return ent.trabajo_familia;
       }
-
-      // --- Antecedentes quirúrgicos / familiares ---
       if (tiene(["operado", "cirugia", "operacion", "antecedente", "padre", "madre", "herencia", "alergia"])) {
         return ent.antecedentes_quir_fam;
       }
 
-      // 4. Si el mito está pendiente y no preguntó por un tema clínico específico
+      // 5. MITO O RESPUESTA POR DEFECTO
       if (pac.datosActuales.mitoMostrado && !pac.datosActuales.mitoResuelto) {
         return "Mmh, bueno... igual me quedaba un poco la duda sobre lo que le pregunté recién. ¿Me lo podría explicar de otra forma? (O si quiere, podemos seguir con otras preguntas del control).";
       }
-
-      // 5. Lanzar el mito después de un par de intercambios
       if (!pac.datosActuales.mitoMostrado && pac.datosActuales.chatHistorial.length >= 4) {
         pac.datosActuales.mitoMostrado = true;
         return pac.casoClinico.mitoFinal.preguntaPaciente;
       }
-
-      // 6. Respuesta por defecto si no entendió
-      return "Disculpe, no le entendí muy bien esa pregunta. ¿Me pregunta por algún hábito puntual (alcohol, tabaco, ejercicio), alimentación, remedios, sueño o síntomas?";
+      return "Disculpe, no le entendí muy bien esa pregunta. Puede preguntarme ítem por ítem de cualquier pauta (AUDIT, Yesavage, EFAM, MMSE, Barthel, EMPA/EMPAM o Cardiovascular).";
     }
 
     // =========================================================================
@@ -4349,20 +4671,6 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
       if (typeof guardarEstado === "function") guardarEstado();
     }
 
-    const formChatPacienteElement = document.getElementById("form-chat-paciente");
-    const inputChatPacienteElement = document.getElementById("input-chat-paciente");
-
-    if (formChatPacienteElement && inputChatPacienteElement) {
-      formChatPacienteElement.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const texto = inputChatPacienteElement.value.trim();
-        if (!texto) return;
-
-        procesarEnvioChatPaciente(texto, null);
-        inputChatPacienteElement.value = "";
-        inputChatPacienteElement.focus();
-      });
-    }
 
     document.querySelectorAll(".btn-pregunta-rapida").forEach(btn => {
       if (!btn.dataset.chatConectado) {
@@ -4416,6 +4724,230 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
         procesarEnvioChatPaciente(texto, null);
         inputChatPaciente.value = "";
         inputChatPaciente.focus();
+      });
+    }
+    // =========================================================================
+    // SIMULADOR ANIMADO CON CRONÓMETRO: ESTACIÓN UNIPODAL Y TIMED UP AND GO
+    // =========================================================================
+    let timerUnipodal = null;
+    let timerTug = null;
+    let segUnipodalDer = null;
+    let segUnipodalIzq = null;
+    let segTugFinal = null;
+
+    const modalMotoras = document.getElementById("modal-pruebas-motoras");
+    const btnAbrirMotoras = document.getElementById("btn-abrir-pruebas-motoras");
+
+    if (btnAbrirMotoras && modalMotoras) {
+      btnAbrirMotoras.addEventListener("click", () => {
+        modalMotoras.classList.remove("hidden");
+      });
+
+      document.getElementById("btn-cerrar-pruebas-motoras").addEventListener("click", () => {
+        clearInterval(timerUnipodal);
+        clearInterval(timerTug);
+        modalMotoras.classList.add("hidden");
+      });
+
+      // Cambio de pestañas
+      const tabUni = document.getElementById("tab-prueba-unipodal");
+      const tabTug = document.getElementById("tab-prueba-tug");
+      const panelUni = document.getElementById("panel-anim-unipodal");
+      const panelTug = document.getElementById("panel-anim-tug");
+
+      tabUni.addEventListener("click", () => {
+        panelUni.classList.remove("hidden");
+        panelTug.classList.add("hidden");
+        tabUni.className = "flex-1 py-1.5 px-3 rounded font-bold bg-[#18629c] text-white cursor-pointer";
+        tabTug.className = "flex-1 py-1.5 px-3 rounded font-bold bg-white text-slate-700 border border-slate-300 cursor-pointer";
+      });
+
+      tabTug.addEventListener("click", () => {
+        panelTug.classList.remove("hidden");
+        panelUni.classList.add("hidden");
+        tabTug.className = "flex-1 py-1.5 px-3 rounded font-bold bg-[#18629c] text-white cursor-pointer";
+        tabUni.className = "flex-1 py-1.5 px-3 rounded font-bold bg-white text-slate-700 border border-slate-300 cursor-pointer";
+      });
+
+      // Calcula tiempo realista según el caso del paciente activo
+      const obtenerMetaPaciente = () => {
+        const pac = getPacienteActivo();
+        const txt = (pac ? JSON.stringify(pac.casoClinico) : "").toLowerCase();
+        const alterado = ["caida", "mareo", "inestable", "equilibrio", "baston", "artrosis", "riesgo de dependencia"].some(k => txt.includes(k));
+        return {
+          unipodalDer: alterado ? 3.2 : 6.4,
+          unipodalIzq: alterado ? 2.8 : 5.8,
+          tug: alterado ? 14.5 : 8.4
+        };
+      };
+
+      // --- LÓGICA ESTACIÓN UNIPODAL ---
+      const ejecutarUnipodal = (lado) => {
+        clearInterval(timerUnipodal);
+        const meta = obtenerMetaPaciente();
+        const limite = lado === "Derecho" ? meta.unipodalDer : meta.unipodalIzq;
+        let t = 0;
+
+        const crono = document.getElementById("cronometro-unipodal");
+        const estado = document.getElementById("estado-unipodal");
+        const cuerpo = document.getElementById("svg-unipodal-cuerpo");
+        const pierna = document.getElementById("svg-pierna-flectada");
+
+        document.getElementById("unipodal-lado-label").textContent = `Evaluando Pie ${lado}...`;
+        pierna.setAttribute("points", "60,82 84,82 84,112");
+        estado.className = "text-[11px] font-bold px-2.5 py-1 rounded bg-blue-100 text-blue-800";
+        estado.textContent = "Manteniendo equilibrio en un pie...";
+
+        timerUnipodal = setInterval(() => {
+          t = +(t + 0.1).toFixed(1);
+          crono.textContent = `${t.toFixed(1)} s`;
+
+          // Leve balanceo visual realista
+          const oscilacion = Math.sin(t * 6) * (limite < 4 ? 5 : 1.5);
+          cuerpo.style.transform = `rotate(${oscilacion}deg)`;
+
+          if (t >= limite) {
+            clearInterval(timerUnipodal);
+            cuerpo.style.transform = "rotate(0deg)";
+            pierna.setAttribute("points", "60,82 72,110 72,138"); // Baja el pie al suelo
+
+            const segEntero = Math.round(t);
+            const esNormal = segEntero >= 5;
+            estado.className = esNormal
+              ? "text-[11px] font-bold px-2.5 py-1 rounded bg-emerald-100 text-emerald-900"
+              : "text-[11px] font-bold px-2.5 py-1 rounded bg-red-100 text-red-900";
+            estado.textContent = esNormal
+              ? `Normal (${segEntero} seg >= 5 seg)`
+              : `Alterado (${segEntero} seg < 4 seg - Riesgo caída)`;
+
+            if (lado === "Derecho") {
+              segUnipodalDer = segEntero;
+              document.getElementById("res-unipodal-der").textContent = `${segEntero} seg (${esNormal ? "Normal" : "Alterado"})`;
+            } else {
+              segUnipodalIzq = segEntero;
+              document.getElementById("res-unipodal-izq").textContent = `${segEntero} seg (${esNormal ? "Normal" : "Alterado"})`;
+            }
+          }
+        }, 100);
+      };
+
+      document.getElementById("btn-iniciar-unipodal-der").addEventListener("click", () => ejecutarUnipodal("Derecho"));
+      document.getElementById("btn-iniciar-unipodal-izq").addEventListener("click", () => ejecutarUnipodal("Izquierdo"));
+
+      // --- LÓGICA TIMED UP AND GO (TUG) ---
+      document.getElementById("btn-iniciar-tug").addEventListener("click", () => {
+        clearInterval(timerTug);
+        const duracionTotal = obtenerMetaPaciente().tug;
+        let t = 0;
+
+        const crono = document.getElementById("cronometro-tug");
+        const fase = document.getElementById("fase-tug-label");
+        const avatar = document.getElementById("avatar-tug");
+        const estado = document.getElementById("estado-tug");
+
+        estado.className = "text-center text-[11px] font-bold py-1 px-2 rounded bg-blue-100 text-blue-800";
+        estado.textContent = "Recorriendo 3 metros ida y vuelta...";
+
+        timerTug = setInterval(() => {
+          t = +(t + 0.1).toFixed(1);
+          crono.textContent = `${t.toFixed(1)} s`;
+
+          const progreso = Math.min(t / duracionTotal, 1);
+          if (progreso < 0.5) {
+            // Ida (0m -> 3m)
+            const pct = 12 + (progreso * 2) * 70;
+            avatar.style.left = `${pct}%`;
+            avatar.style.transform = "scaleX(-1)";
+            fase.textContent = "Ida hacia el cono (3 m)...";
+          } else {
+            // Vuelta (3m -> 0m)
+            const pct = 82 - ((progreso - 0.5) * 2) * 70;
+            avatar.style.left = `${pct}%`;
+            avatar.style.transform = "scaleX(1)";
+            fase.textContent = "Regresando a la silla...";
+          }
+
+          if (progreso >= 1) {
+            clearInterval(timerTug);
+            avatar.style.left = "12%";
+            fase.textContent = "Sentado en silla (Prueba finalizada)";
+
+            const segEntero = Math.round(t);
+            segTugFinal = segEntero;
+
+            if (segEntero <= 10) {
+              estado.className = "text-center text-[11px] font-bold py-1 px-2 rounded bg-emerald-100 text-emerald-900";
+              estado.textContent = `${segEntero} seg — Normal (<= 10 seg)`;
+            } else if (segEntero <= 20) {
+              estado.className = "text-center text-[11px] font-bold py-1 px-2 rounded bg-amber-100 text-amber-900";
+              estado.textContent = `${segEntero} seg — Riesgo leve de caída (11 a 20 seg)`;
+            } else {
+              estado.className = "text-center text-[11px] font-bold py-1 px-2 rounded bg-red-100 text-red-900";
+              estado.textContent = `${segEntero} seg — Alto riesgo de caída (> 20 seg)`;
+            }
+          }
+        }, 100);
+      });
+
+      document.getElementById("btn-detener-tug").addEventListener("click", () => {
+        clearInterval(timerTug);
+      });
+
+      // Guardar y traspasar resultados directamente al formulario EMPAM
+      document.getElementById("btn-guardar-motoras-empam").addEventListener("click", () => {
+        const pac = getPacienteActivo();
+        if (!pac) return;
+
+        if (segUnipodalDer === null && segUnipodalIzq === null && segTugFinal === null) {
+          alert("Primero ejecuta al menos una prueba (Estación Unipodal o Timed Up and Go) para medir el tiempo.");
+          return;
+        }
+
+        // 1. Guardar en resultadosInstrumentos (sistema oficial de herencia entre formularios)
+        if (!pac.datosActuales.resultadosInstrumentos) {
+          pac.datosActuales.resultadosInstrumentos = {};
+        }
+        const prevMotoras = pac.datosActuales.resultadosInstrumentos.motoras || {};
+
+        const derFinal = segUnipodalDer !== null ? segUnipodalDer : prevMotoras.der;
+        const izqFinal = segUnipodalIzq !== null ? segUnipodalIzq : prevMotoras.izq;
+        const textoUnipodal = (derFinal !== undefined || izqFinal !== undefined)
+          ? `Der: ${derFinal ?? "--"}s / Izq: ${izqFinal ?? "--"}s`
+          : "";
+        const tugNumero = segTugFinal !== null ? segTugFinal : (prevMotoras.tug ?? "");
+
+        pac.datosActuales.resultadosInstrumentos.motoras = {
+          der: derFinal,
+          izq: izqFinal,
+          unipodalTexto: textoUnipodal,
+          tug: tugNumero
+        };
+
+        // 2. Si el formulario EMPAM ya está abierto en pantalla, rellenar sus casillas en vivo
+        const inputUnipodal = document.querySelector('[data-f="unipodal"]');
+        const inputTug = document.querySelector('[data-f="tug"]');
+
+        if (inputUnipodal || inputTug) {
+          if (inputUnipodal && textoUnipodal) {
+            inputUnipodal.value = textoUnipodal;
+            inputUnipodal.classList.remove("bg-white");
+            inputUnipodal.classList.add("bg-emerald-50", "font-bold", "text-emerald-900");
+          }
+          if (inputTug && tugNumero !== "") {
+            inputTug.value = tugNumero;
+            inputTug.classList.remove("bg-white");
+            inputTug.classList.add("bg-emerald-50", "font-bold", "text-emerald-900");
+          }
+          if (typeof guardarBorradorFormularioActual === "function") {
+            guardarBorradorFormularioActual();
+          }
+        } else if (typeof abrirFormularioClinico === "function") {
+          // 3. Si EMPAM estaba cerrado, abrirlo automáticamente con los tiempos ya cargados
+          abrirFormularioClinico("form-empam");
+        }
+
+        if (typeof guardarEstado === "function") guardarEstado();
+        modalMotoras.classList.add("hidden");
       });
     }
 
