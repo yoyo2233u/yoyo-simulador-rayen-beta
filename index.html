@@ -3218,289 +3218,1307 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
       if (formId === "form-cv") {
         cuerpo.innerHTML = `
           <div class="space-y-4">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-blue-50/70 border border-blue-200 p-3 rounded">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Peso (kg) *</label>
-                <input type="number" step="0.1" data-f="peso" value="${b.peso || pac.datosActuales.peso || ""}" placeholder="Ej: ${tens.peso}" class="w-full border rounded p-1.5 bg-white" />
+            <!-- 1. MEDICIONES ANTROPOMÉTRICAS Y SIGNOS VITALES -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                1. Mediciones Antropométricas y Signos Vitales
               </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Talla (cm) *</label>
-                <input type="number" data-f="talla" value="${b.talla || pac.datosActuales.talla || ""}" placeholder="Ej: ${tens.talla}" class="w-full border rounded p-1.5 bg-white" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Circunferencia Cintura (cm)</label>
-                <input type="number" data-f="cc" value="${b.cc || ""}" placeholder="Ej: ${tens.cc}" class="w-full border rounded p-1.5 bg-white" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Presión Arterial (mmHg) *</label>
-                <input type="text" data-f="pa" value="${b.pa || pac.datosActuales.pa || ""}" placeholder="Ej: ${tens.pa}" class="w-full border rounded p-1.5 bg-white" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Tabaquismo Actual *</label>
-                <select data-f="tabaco" class="w-full border rounded p-1.5 bg-white">
-                  <option value="No fuma" ${b.tabaco === "No fuma" ? "selected" : ""}>No fuma</option>
-                  <option value="Fumador activo" ${b.tabaco === "Fumador activo" ? "selected" : ""}>Fumador activo</option>
-                  <option value="Ex fumador" ${b.tabaco === "Ex fumador" ? "selected" : ""}>Ex fumador</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Actividad Física (>=150 min/sem)</label>
-                <select data-f="actFisica" class="w-full border rounded p-1.5 bg-white">
-                  <option value="Sedentario" ${b.actFisica === "Sedentario" ? "selected" : ""}>Sedentario (<150 min)</option>
-                  <option value="Activo" ${b.actFisica === "Activo" ? "selected" : ""}>Activo (>=150 min)</option>
-                </select>
+              <div class="p-3 bg-blue-50/50 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Peso (kg) *</label>
+                  <input type="number" step="0.1" id="cv-peso" data-f="peso" value="${b.peso || pac.datosActuales.peso || ""}" placeholder="Ej: ${tens.peso}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Talla (cm) *</label>
+                  <input type="number" id="cv-talla" data-f="talla" value="${b.talla || pac.datosActuales.talla || ""}" placeholder="Ej: ${tens.talla}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">I.M.C. (Automático)</label>
+                  <input type="text" id="cv-imc" data-f="imc" value="${b.imc || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-[#18629c]" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Estado Nutricional (${pac.edad >= 65 ? "Adulto Mayor" : "Adulto"})</label>
+                  <input type="text" id="cv-estado-nutri" data-f="estadoNutricional" value="${b.estadoNutricional || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-slate-800" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Circunferencia Cintura (cm)</label>
+                  <input type="number" data-f="cc" value="${b.cc || ""}" placeholder="Ej: ${tens.cc}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">PA Sentado (mmHg) *</label>
+                  <input type="text" data-f="pa" value="${b.pa || pac.datosActuales.pa || ""}" placeholder="Ej: ${tens.pa}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">PA de Pie (mmHg)</label>
+                  <input type="text" data-f="paPie" value="${b.paPie || ""}" placeholder="Ej: ${tens.paPie || '120/80'}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Pulso (lpm)</label>
+                  <input type="number" data-f="pulso" value="${b.pulso || ""}" placeholder="Ej: ${tens.pulso || '72'}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
               </div>
             </div>
 
-            <div class="border border-slate-300 rounded p-3.5 space-y-3">
-              <h4 class="font-bold text-[#18629c] border-b pb-1">Parámetros Metabólicos y Cálculo Función Renal (CKD-EPI / RAC)</h4>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+            <!-- 2. HÁBITOS Y AUTOCUIDADO -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                2. Hábitos y Autocuidado
+              </div>
+              <div class="p-3 bg-white grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                 <div>
-                  <label class="block font-semibold text-slate-600 mb-1">HbA1c (%)</label>
-                  <input type="text" data-f="hba1c" value="${b.hba1c || ""}" placeholder="${lab.hba1c}" class="w-full border rounded p-1.5 bg-white" />
+                  <label class="block font-bold text-slate-700 mb-1">Tabaquismo Actual *</label>
+                  <select id="cv-tabaco" data-f="tabaco" class="w-full border rounded p-1.5 bg-white">
+                    <option value="No fuma" ${b.tabaco === "No fuma" ? "selected" : ""}>No fuma</option>
+                    <option value="Fumador activo" ${b.tabaco === "Fumador activo" ? "selected" : ""}>Fumador activo</option>
+                    <option value="Ex fumador" ${b.tabaco === "Ex fumador" ? "selected" : ""}>Ex fumador</option>
+                  </select>
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-600 mb-1">Colesterol LDL (mg/dL)</label>
-                  <input type="number" data-f="ldl" value="${b.ldl || ""}" placeholder="${lab.colLdl}" class="w-full border rounded p-1.5 bg-white" />
+                  <label class="block font-semibold text-slate-600 mb-1">Cigarros/día y Años fumando</label>
+                  <div class="flex gap-1.5">
+                    <input type="number" id="cv-cig-dia" data-f="cigDia" value="${b.cigDia || ""}" placeholder="Cig/día" class="w-1/2 border rounded p-1.5 bg-white" />
+                    <input type="number" id="cv-anos-fuma" data-f="anosFuma" value="${b.anosFuma || ""}" placeholder="Años" class="w-1/2 border rounded p-1.5 bg-white" />
+                  </div>
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-600 mb-1">Creatinina Sérica (mg/dL)</label>
-                  <input type="number" step="0.01" id="cv-creat" data-f="creatinina" value="${b.creatinina || ""}" placeholder="${lab.creatinina}" class="w-full border rounded p-1.5 bg-white" />
+                  <label class="block font-semibold text-slate-600 mb-1">IPA (Índice Paquete-Año)</label>
+                  <input type="text" id="cv-ipa" data-f="ipa" value="${b.ipa || ""}" readonly placeholder="Auto: (cig/día × años)/20" class="w-full border rounded p-1.5 bg-slate-100 font-bold text-slate-700" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-600 mb-1">VFG Estimada (mL/min)</label>
-                  <input type="text" id="cv-vfg" data-f="vfg" value="${b.vfg || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-[#18629c]" />
+                  <label class="block font-bold text-slate-700 mb-1">Actividad Física (≥150 min/sem) *</label>
+                  <select data-f="actFisica" class="w-full border rounded p-1.5 bg-white">
+                    <option value="Sedentario" ${b.actFisica === "Sedentario" ? "selected" : ""}>No (Sedentario <150 min)</option>
+                    <option value="Activo" ${b.actFisica === "Activo" ? "selected" : ""}>Sí (Activo ≥150 min)</option>
+                  </select>
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-600 mb-1">Microalbuminuria (mg/L)</label>
-                  <input type="number" step="0.1" id="cv-microalb" data-f="microalb" value="${b.microalb || ""}" class="w-full border rounded p-1.5 bg-white" />
+                  <label class="block font-bold text-slate-700 mb-1">Derivado a Programa Act. Física APS</label>
+                  <select data-f="derivadoActFisica" class="w-full border rounded p-1.5 bg-white">
+                    <option value="No" ${b.derivadoActFisica === "No" ? "selected" : ""}>No</option>
+                    <option value="Si" ${b.derivadoActFisica === "Si" ? "selected" : ""}>Sí</option>
+                  </select>
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-600 mb-1">Creatininuria (mg/dL)</label>
-                  <input type="number" step="0.1" id="cv-creaturi" data-f="creaturi" value="${b.creaturi || ""}" class="w-full border rounded p-1.5 bg-white" />
-                </div>
-                <div>
-                  <label class="block font-semibold text-slate-600 mb-1">RAC Calculada (mg/g)</label>
-                  <input type="text" id="cv-rac" data-f="rac" value="${b.rac || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-[#18629c]" />
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Estado Compensación *</label>
-                  <select data-f="compensacion" class="w-full border rounded p-1.5 bg-white font-semibold">
-                    <option value="Compensado" ${b.compensacion === "Compensado" ? "selected" : ""}>Compensado (En metas)</option>
-                    <option value="Descompensado" ${b.compensacion === "Descompensado" ? "selected" : ""}>Descompensado (Fuera de metas)</option>
+                  <label class="block font-bold text-slate-700 mb-1">¿Adherencia a Dieta / Alimentación?</label>
+                  <select data-f="adherenciaDieta" class="w-full border rounded p-1.5 bg-white">
+                    <option value="Si" ${b.adherenciaDieta === "Si" ? "selected" : ""}>Sí</option>
+                    <option value="No" ${b.adherenciaDieta === "No" ? "selected" : ""}>No</option>
                   </select>
                 </div>
               </div>
             </div>
 
-            <!-- Herencia automática desde ERUPD -->
-            <div class="border border-slate-300 rounded p-3 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-2">
-              <div>
-                <div class="text-[11px] font-bold text-slate-500 uppercase">Evaluación Pie Diabético (Heredado de ERUPD)</div>
-                <div class="text-xs font-bold text-slate-800 mt-0.5">
-                  ${res.erupd
-                    ? `${res.erupd.riesgo} — <span class="font-normal text-slate-600">${res.erupd.alerta}</span>`
-                    : `<span class="text-amber-700 font-normal">Sin evaluación ERUPD registrada en esta atención.</span>`}
+            <!-- 3. PATOLOGÍAS CRÓNICAS, COMPLICACIONES Y PROTOCOLO HEARTS -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                3. Patologías Crónicas, Complicaciones y Protocolo HEARTS
+              </div>
+              <div class="p-3 bg-white space-y-3 text-xs">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Hipertensión Arterial *</label>
+                    <select data-f="tieneHta" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Si" ${b.tieneHta === "Si" ? "selected" : ""}>Sí</option>
+                      <option value="No" ${b.tieneHta === "No" ? "selected" : ""}>No</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Diabetes Mellitus 2 *</label>
+                    <select data-f="tieneDm2" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Si" ${b.tieneDm2 === "Si" ? "selected" : ""}>Sí</option>
+                      <option value="No" ${b.tieneDm2 === "No" ? "selected" : ""}>No</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">¿Tratamiento con Insulina?</label>
+                    <select data-f="usaInsulina" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No" ${b.usaInsulina === "No" ? "selected" : ""}>No</option>
+                      <option value="Si" ${b.usaInsulina === "Si" ? "selected" : ""}>Sí</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Dislipidemia</label>
+                    <select data-f="tieneDislipidemia" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Si" ${b.tieneDislipidemia === "Si" ? "selected" : ""}>Sí</option>
+                      <option value="No" ${b.tieneDislipidemia === "No" ? "selected" : ""}>No</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1 border-t border-slate-100">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">ECV Ateroesclerótica Documentada *</label>
+                    <select data-f="ecvAteroesclerotica" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No" ${b.ecvAteroesclerotica === "No" ? "selected" : ""}>No</option>
+                      <option value="Si" ${b.ecvAteroesclerotica === "Si" ? "selected" : ""}>Sí (Indica Alto RCV)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Protocolo HEARTS Activo *</label>
+                    <select data-f="protocoloHearts" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Si" ${b.protocoloHearts === "Si" ? "selected" : ""}>Sí</option>
+                      <option value="No" ${b.protocoloHearts === "No" ? "selected" : ""}>No</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Atención Podológica Vigente</label>
+                    <select data-f="podologiaVigente" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No" ${b.podologiaVigente === "No" ? "selected" : ""}>No / Pendiente</option>
+                      <option value="Si" ${b.podologiaVigente === "Si" ? "selected" : ""}>Sí, vigente</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Complicaciones -->
+                <div class="bg-slate-50 p-2.5 rounded border border-slate-200">
+                  <div class="font-bold text-slate-600 mb-1.5">Complicaciones Presentes:</div>
+                  <div class="grid grid-cols-2 md:grid-cols-3 gap-2">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" data-f="compIam" ${b.compIam ? "checked" : ""} class="accent-[#18629c]">
+                      <span>Antecedente IAM</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" data-f="compAcv" ${b.compAcv ? "checked" : ""} class="accent-[#18629c]">
+                      <span>Antecedente ACV</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" data-f="compNeuropatia" ${b.compNeuropatia ? "checked" : ""} class="accent-[#18629c]">
+                      <span>Neuropatía Diabética</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" data-f="compCeguera" ${b.compCeguera ? "checked" : ""} class="accent-[#18629c]">
+                      <span>Ceguera por DM</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" data-f="compAmputacion" ${b.compAmputacion ? "checked" : ""} class="accent-[#18629c]">
+                      <span>Amputación por DM</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" data-f="compHvi" ${b.compHvi ? "checked" : ""} class="accent-[#18629c]">
+                      <span>Hipertrofia Vent. Izq.</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Tratamiento Farmacológico Actual *</label>
+                  <input type="text" data-f="tratamientoFarmacologico" value="${b.tratamientoFarmacologico || ""}" placeholder="Ej: Losartán 50 mg c/12h, Metformina 850 mg c/12h, Atorvastatina 20 mg..." class="w-full border rounded p-1.5 bg-white" />
                 </div>
               </div>
-              <button type="button" onclick="abrirFormularioClinico('form-pie-diabetico')" class="shrink-0 text-xs bg-white border border-[#18629c] text-[#18629c] hover:bg-blue-50 font-semibold px-2.5 py-1 rounded cursor-pointer">
-                ${res.erupd ? "Editar ERUPD" : "Aplicar ERUPD →"}
-              </button>
+            </div>
+
+            <!-- 4. EXÁMENES DE LABORATORIO, FUNCIÓN RENAL (CKD-EPI 2021 / DERC) Y OTROS EXÁMENES -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                4. Exámenes de Laboratorio, Función Renal (CKD-EPI 2021 / RAC) y Otros Exámenes
+              </div>
+              <div class="p-3 bg-white space-y-3 text-xs">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">HbA1c (%)</label>
+                    <input type="text" data-f="hba1c" value="${b.hba1c || ""}" placeholder="${lab.hba1c}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Glicemia Ayunas (mg/dL)</label>
+                    <input type="text" data-f="glicemia" value="${b.glicemia || ""}" placeholder="${lab.glicemia}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">HGT Capilar (mg/dL)</label>
+                    <input type="text" data-f="hgt" value="${b.hgt || ""}" placeholder="${tens.hgt || 'Ej: 123'}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Colesterol Total (mg/dL)</label>
+                    <input type="text" data-f="colTotal" value="${b.colTotal || ""}" placeholder="${lab.colTotal}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Colesterol HDL (mg/dL)</label>
+                    <input type="text" data-f="hdl" value="${b.hdl || ""}" placeholder="${lab.colHdl}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Colesterol LDL (mg/dL)</label>
+                    <input type="number" data-f="ldl" value="${b.ldl || ""}" placeholder="${lab.colLdl}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Triglicéridos (mg/dL)</label>
+                    <input type="text" data-f="trigliceridos" value="${b.trigliceridos || ""}" placeholder="${lab.trigliceridos}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Orina Completa</label>
+                    <input type="text" data-f="orinaCompleta" value="${b.orinaCompleta || ""}" placeholder="${lab.orina || 'Normal'}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                </div>
+
+                <!-- Función Renal y DERC -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Creatinina Sérica (mg/dL)</label>
+                    <input type="number" step="0.01" id="cv-creat" data-f="creatinina" value="${b.creatinina || ""}" placeholder="${lab.creatinina}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">VFG CKD-EPI 2021 (mL/min)</label>
+                    <input type="text" id="cv-vfg" data-f="vfg" value="${b.vfg || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-[#18629c]" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Microalbuminuria (mg/L)</label>
+                    <input type="number" step="0.1" id="cv-microalb" data-f="microalb" value="${b.microalb || ""}" placeholder="${lab.microalbuminuria}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Creatininuria (mg/dL)</label>
+                    <input type="number" step="0.1" id="cv-creaturi" data-f="creaturi" value="${b.creaturi || ""}" placeholder="${lab.creatininuria}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">RAC Calculada (mg/g)</label>
+                    <input type="text" id="cv-rac" data-f="rac" value="${b.rac || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-[#18629c]" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Clasificación Albuminuria</label>
+                    <input type="text" id="cv-clasif-alb" data-f="clasifAlbuminuria" value="${b.clasifAlbuminuria || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-slate-700" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Electrocardiograma (ECG) *</label>
+                    <select data-f="ecg" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Normal" ${b.ecg === "Normal" ? "selected" : ""}>Normal</option>
+                      <option value="Alterado" ${b.ecg === "Alterado" ? "selected" : ""}>Alterado</option>
+                      <option value="Pendiente / Se solicita" ${b.ecg === "Pendiente / Se solicita" ? "selected" : ""}>Pendiente / Se solicita</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Fondo de Ojo *</label>
+                    <select data-f="fondoOjo" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Normal (Sin retinopatía)" ${b.fondoOjo === "Normal (Sin retinopatía)" ? "selected" : ""}>Normal (Sin retinopatía)</option>
+                      <option value="Retinopatía No Proliferativa" ${b.fondoOjo === "Retinopatía No Proliferativa" ? "selected" : ""}>Retinopatía No Proliferativa</option>
+                      <option value="Retinopatía Proliferativa" ${b.fondoOjo === "Retinopatía Proliferativa" ? "selected" : ""}>Retinopatía Proliferativa</option>
+                      <option value="Pendiente / Se deriva" ${b.fondoOjo === "Pendiente / Se deriva" ? "selected" : ""}>Pendiente / Se deriva</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Alerta Automática DERC -->
+                <div id="cv-alerta-derc" class="hidden p-2.5 rounded border text-xs font-medium"></div>
+              </div>
+            </div>
+
+            <!-- 5. RIESGO CARDIOVASCULAR, HERENCIA ERUPD Y COMPENSACIÓN -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                5. Estratificación Riesgo Cardiovascular y Plan de Seguimiento
+              </div>
+              <div class="p-3 bg-white space-y-3 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Riesgo Framingham a 10 años *</label>
+                    <select data-f="rcvFramingham" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Bajo" ${b.rcvFramingham === "Bajo" ? "selected" : ""}>Bajo</option>
+                      <option value="Moderado" ${b.rcvFramingham === "Moderado" ? "selected" : ""}>Moderado</option>
+                      <option value="Alto" ${b.rcvFramingham === "Alto" ? "selected" : ""}>Alto</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Síndrome Metabólico</label>
+                    <select data-f="sindromeMetabolico" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No" ${b.sindromeMetabolico === "No" ? "selected" : ""}>No</option>
+                      <option value="Si" ${b.sindromeMetabolico === "Si" ? "selected" : ""}>Sí (Sube 1 categoría)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Antec. Familiar ECV Prematura</label>
+                    <select data-f="antecFamEcv" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No" ${b.antecFamEcv === "No" ? "selected" : ""}>No</option>
+                      <option value="Si" ${b.antecFamEcv === "Si" ? "selected" : ""}>Sí (Sube 1 categoría)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Riesgo Cardiovascular Final *</label>
+                    <select data-f="rcvFinal" class="w-full border rounded p-1.5 bg-white font-semibold">
+                      <option value="Bajo" ${b.rcvFinal === "Bajo" ? "selected" : ""}>Bajo</option>
+                      <option value="Moderado" ${b.rcvFinal === "Moderado" ? "selected" : ""}>Moderado</option>
+                      <option value="Alto" ${b.rcvFinal === "Alto" ? "selected" : ""}>Alto</option>
+                      <option value="Muy Alto" ${b.rcvFinal === "Muy Alto" ? "selected" : ""}>Muy Alto</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Estado Compensación *</label>
+                    <select data-f="compensacion" class="w-full border rounded p-1.5 bg-white font-semibold">
+                      <option value="Compensado" ${b.compensacion === "Compensado" ? "selected" : ""}>Compensado (En metas)</option>
+                      <option value="Descompensado" ${b.compensacion === "Descompensado" ? "selected" : ""}>Descompensado (Fuera de metas)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Próximo Control / Derivación</label>
+                    <input type="text" data-f="proximoControl" value="${b.proximoControl || ""}" placeholder="Ej: 3 meses c/ Enfermera + Nutricionista" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                </div>
+
+                <!-- Herencia automática desde ERUPD -->
+                <div class="border border-slate-300 rounded p-3 bg-slate-50 flex flex-col md:flex-row md:items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] font-bold text-slate-500 uppercase">Evaluación Pie Diabético (Heredado de ERUPD)</div>
+                    <div class="text-xs font-bold text-slate-800 mt-0.5">
+                      ${res.erupd
+                        ? `${res.erupd.riesgo} — <span class="font-normal text-slate-600">${res.erupd.alerta}</span>`
+                        : `<span class="text-amber-700 font-normal">Sin evaluación ERUPD registrada en esta atención.</span>`}
+                    </div>
+                  </div>
+                  <button type="button" onclick="abrirFormularioClinico('form-pie-diabetico')" class="shrink-0 text-xs bg-white border border-[#18629c] text-[#18629c] hover:bg-blue-50 font-semibold px-2.5 py-1 rounded cursor-pointer">
+                    ${res.erupd ? "Editar ERUPD" : "Aplicar ERUPD →"}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         `;
 
-        const calcRenal = () => {
+        const calcularCV = () => {
+          // 1. IMC y Estado Nutricional MINSAL
+          const peso = parseFloat(document.getElementById("cv-peso").value);
+          const tallaCm = parseFloat(document.getElementById("cv-talla").value);
+          if (peso > 0 && tallaCm > 0) {
+            const tallaM = tallaCm / 100;
+            const imc = peso / (tallaM * tallaM);
+            document.getElementById("cv-imc").value = imc.toFixed(1);
+
+            let estado = "Normal";
+            if (pac.edad >= 65) {
+              if (imc <= 23.0) estado = "Bajo Peso";
+              else if (imc < 28.0) estado = "Normal";
+              else if (imc < 32.0) estado = "Sobrepeso";
+              else estado = "Obesidad";
+            } else {
+              if (imc < 18.5) estado = "Bajo Peso";
+              else if (imc < 25.0) estado = "Normal";
+              else if (imc < 30.0) estado = "Sobrepeso";
+              else estado = "Obesidad";
+            }
+            document.getElementById("cv-estado-nutri").value = estado;
+          }
+
+          // 2. IPA (Índice Paquete Año)
+          const cig = parseFloat(document.getElementById("cv-cig-dia").value);
+          const anos = parseFloat(document.getElementById("cv-anos-fuma").value);
+          if (cig > 0 && anos > 0) {
+            const ipa = (cig * anos) / 20;
+            document.getElementById("cv-ipa").value = `${ipa.toFixed(1)} paq/año`;
+          }
+
+          // 3. Función Renal CKD-EPI 2021 y RAC + DERC
+          let vfgVal = null;
+          let racVal = null;
+
           const cr = parseFloat(document.getElementById("cv-creat").value);
           if (cr > 0) {
             const k = pac.sexo === "Femenino" ? 0.7 : 0.9;
             const a = pac.sexo === "Femenino" ? -0.241 : -0.302;
             const factorSexo = pac.sexo === "Femenino" ? 1.012 : 1;
-            const vfg = 142 * Math.pow(Math.min(cr / k, 1), a) * Math.pow(Math.max(cr / k, 1), -1.200) * Math.pow(0.9938, pac.edad) * factorSexo;
-            document.getElementById("cv-vfg").value = vfg.toFixed(1);
+            vfgVal = 142 * Math.pow(Math.min(cr / k, 1), a) * Math.pow(Math.max(cr / k, 1), -1.200) * Math.pow(0.9938, pac.edad) * factorSexo;
+            let etapaG = "G1";
+            if (vfgVal < 15) etapaG = "G5";
+            else if (vfgVal < 30) etapaG = "G4";
+            else if (vfgVal < 45) etapaG = "G3b";
+            else if (vfgVal < 60) etapaG = "G3a";
+            else if (vfgVal < 90) etapaG = "G2";
+            document.getElementById("cv-vfg").value = `${vfgVal.toFixed(1)} (${etapaG})`;
           }
+
           const ma = parseFloat(document.getElementById("cv-microalb").value);
           const cu = parseFloat(document.getElementById("cv-creaturi").value);
           if (ma >= 0 && cu > 0) {
-            document.getElementById("cv-rac").value = ((ma / cu) * 100).toFixed(1);
+            racVal = (ma / cu) * 100;
+            document.getElementById("cv-rac").value = racVal.toFixed(1);
+            let clasifAlb = "Normal (A1: <30)";
+            if (racVal > 300) clasifAlb = "Macroalbuminuria (A3: >300)";
+            else if (racVal >= 30) clasifAlb = "Microalbuminuria (A2: 30-300)";
+            document.getElementById("cv-clasif-alb").value = clasifAlb;
           }
+
+          // Alerta DERC según algoritmo MINSAL
+          const alertaDerc = document.getElementById("cv-alerta-derc");
+          if ((vfgVal !== null && vfgVal < 60) || (racVal !== null && racVal >= 30)) {
+            alertaDerc.classList.remove("hidden");
+            if (racVal !== null && racVal > 300) {
+              alertaDerc.className = "p-2.5 rounded border text-xs font-medium bg-red-50 border-red-400 text-red-900";
+              alertaDerc.textContent = "⚠️ ALERTA DERC (RAC > 300 mg/g): Enviar a médico con RAC nuevo (+ Creatinina, BUN, ELP) CON PRIORIZACIÓN.";
+            } else if (vfgVal !== null && vfgVal < 60) {
+              alertaDerc.className = "p-2.5 rounded border text-xs font-medium bg-amber-50 border-amber-400 text-amber-900";
+              alertaDerc.textContent = "⚠️ ALERTA DERC (VFG < 60 mL/min): Solicitar nueva Creatinina, RAC, BUN y ELP en 2 semanas y revisar en morbilidad con médico.";
+            } else {
+              alertaDerc.className = "p-2.5 rounded border text-xs font-medium bg-amber-50 border-amber-400 text-amber-900";
+              alertaDerc.textContent = "⚠️ ALERTA DERC (RAC 30–300 mg/g): Enviar a médico con RAC nuevo (+ Creatinina, BUN, ELP) sin priorización.";
+            }
+          } else {
+            alertaDerc.classList.add("hidden");
+          }
+
           guardarBorradorFormularioActual();
         };
-        document.getElementById("cv-creat").addEventListener("input", calcRenal);
-        document.getElementById("cv-microalb").addEventListener("input", calcRenal);
-        document.getElementById("cv-creaturi").addEventListener("input", calcRenal);
 
+        cuerpo.querySelectorAll("input, select").forEach(el => {
+          el.addEventListener("input", calcularCV);
+          el.addEventListener("change", calcularCV);
+        });
+        calcularCV();
      // =====================================================================
-      // 2. FORMULARIO MAESTRO: EMPAM — Hereda EFAM A/B, MMSE, Yesavage, Barthel, Motoras y AUDIT
+      // 2. FORMULARIO MAESTRO: EMPAM COMPLETO (MINSAL / RAYÉN)
       // =====================================================================
       } else if (formId === "form-empam") {
         const valEfamA = res.efamA ? res.efamA.puntaje : (b.efamA || "");
         const valEfamB = res.efamB ? res.efamB.puntaje : (b.efamB || "");
         const valMmse = res.mmse ? res.mmse.puntaje : (b.mmse || "");
+        const valYesavagePts = res.yesavage ? res.yesavage.puntaje : (b.yesavagePts ?? "");
         const valYesavage = res.yesavage
-          ? (res.yesavage.puntaje >= 6 ? "Sospecha Depresión (>=6 pts)" : "Normal (0-5 pts)")
-          : (b.yesavage || "Normal (0-5 pts)");
-        const valUnipodal = res.motoras?.unipodalTexto || b.unipodal || "";
-        const valTug = (res.motoras?.tug !== undefined && res.motoras?.tug !== "")
-          ? res.motoras.tug
-          : (b.tug || "");
+          ? (res.yesavage.puntaje >= 6 ? "Depresión de Intensidad Creciente (>=6 pts)" : "Adulto Mayor Normal (0-5 pts)")
+          : (b.yesavage || "Adulto Mayor Normal (0-5 pts)");
+        const valUniDer = (res.motoras?.der !== undefined && res.motoras?.der !== null) ? res.motoras.der : (b.unipodalDer || "");
+        const valUniIzq = (res.motoras?.izq !== undefined && res.motoras?.izq !== null) ? res.motoras.izq : (b.unipodalIzq || "");
+        const valTug = (res.motoras?.tug !== undefined && res.motoras?.tug !== "") ? res.motoras.tug : (b.tug || "");
 
         cuerpo.innerHTML = `
           <div class="space-y-4">
             <div class="bg-blue-50 border border-blue-200 rounded p-2.5 text-xs text-blue-900">
-              <strong>Herencia activa:</strong> Los puntajes de EFAM, MMSE, Yesavage, Barthel, Unipodal/TUG y AUDIT se cargan automáticamente cuando aplicas esos instrumentos.
+              <strong>Herencia activa:</strong> Los puntajes de EFAM A/B, MMSE, Yesavage, Barthel, AUDIT y Pruebas Motoras (Unipodal Der/Izq y TUG) se cargan automáticamente.
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-blue-50/70 border border-blue-200 p-3 rounded">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Puntaje EFAM Parte A (0 - 54) *</label>
-                <input type="number" data-f="efamA" value="${valEfamA}" placeholder=">=43 Autovalente | <=42 Riesgo" class="w-full border rounded p-1.5 ${res.efamA ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
-                ${res.efamA ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado: ${res.efamA.estado}</span>` : ""}
+            <!-- 1. ESTADO GENERAL, PREVENTIVOS Y RIESGO CARDIOVASCULAR -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                1. Estado EMPAM, Inmunizaciones, PACAM y Riesgo Cardiovascular
               </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Puntaje EFAM Parte B (0 - 58)</label>
-                <input type="number" data-f="efamB" value="${valEfamB}" placeholder=">=46 Sin Riesgo | <=45 Con Riesgo" class="w-full border rounded p-1.5 ${res.efamB ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
-                ${res.efamB ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado: ${res.efamB.estado}</span>` : ""}
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Puntaje MMSE Abreviado (0 - 19) *</label>
-                <input type="number" data-f="mmse" value="${valMmse}" placeholder=">=14 Normal | <=13 Alterado" class="w-full border rounded p-1.5 ${res.mmse ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
-                ${res.mmse ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado: ${res.mmse.estado}</span>` : ""}
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Índice de Barthel (0 - 100)</label>
-                <input type="text" data-f="barthel" value="${res.barthel ? `${res.barthel.puntaje} pts (${res.barthel.estado})` : (b.barthel || "")}" placeholder="Aplicar si corresponde" class="w-full border rounded p-1.5 ${res.barthel ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Estación Unipodal (seg)</label>
-                <div class="flex gap-1.5">
-                  <input type="text" data-f="unipodal" value="${valUnipodal}" placeholder="Normal >= 5 seg" class="w-full border rounded p-1.5 ${res.motoras?.unipodalTexto ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
-                  <button type="button" onclick="document.getElementById('modal-pruebas-motoras').classList.remove('hidden'); document.getElementById('tab-prueba-unipodal').click();" class="shrink-0 text-[11px] bg-amber-50 border border-amber-400 text-amber-900 hover:bg-amber-100 font-semibold px-2 rounded cursor-pointer">
-                    ⏱️ Medir
-                  </button>
-                </div>
-                ${res.motoras?.unipodalTexto ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado desde cronómetro</span>` : ""}
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Time Up and Go - TUG (seg)</label>
-                <div class="flex gap-1.5">
-                  <input type="number" data-f="tug" value="${valTug}" placeholder="<=10s Normal | >=11s Riesgo" class="w-full border rounded p-1.5 ${(res.motoras?.tug !== undefined && res.motoras?.tug !== '') ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
-                  <button type="button" onclick="document.getElementById('modal-pruebas-motoras').classList.remove('hidden'); document.getElementById('tab-prueba-tug').click();" class="shrink-0 text-[11px] bg-amber-50 border border-amber-400 text-amber-900 hover:bg-amber-100 font-semibold px-2 rounded cursor-pointer">
-                    ⏱️ TUG
-                  </button>
-                </div>
-                ${(res.motoras?.tug !== undefined && res.motoras?.tug !== '') ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado desde cronómetro</span>` : ""}
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Caídas en último año *</label>
-                <select data-f="caidas" class="w-full border rounded p-1.5 bg-white">
-                  <option value="No" ${b.caidas === "No" ? "selected" : ""}>No ha presentado caídas</option>
-                  <option value="Si (1 o más)" ${b.caidas === "Si (1 o más)" ? "selected" : ""}>Sí (1 o más caídas)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Escala Yesavage (Sospecha Depresión)</label>
-                <select data-f="yesavage" class="w-full border rounded p-1.5 ${res.yesavage ? 'bg-emerald-50 font-bold' : 'bg-white'}">
-                  <option value="Normal (0-5 pts)" ${valYesavage === "Normal (0-5 pts)" ? "selected" : ""}>Normal (0 - 5 pts)</option>
-                  <option value="Sospecha Depresión (>=6 pts)" ${valYesavage === "Sospecha Depresión (>=6 pts)" ? "selected" : ""}>Sospecha Depresión (>= 6 pts)</option>
-                </select>
-                ${res.yesavage ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado: ${res.yesavage.puntaje} pts (${res.yesavage.estado})</span>` : ""}
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Clasificación Funcional Final EMPAM *</label>
-                <select data-f="clasificacionEmpam" class="w-full border rounded p-1.5 bg-white font-semibold">
-                  <option value="Autovalente sin riesgo" ${b.clasificacionEmpam === "Autovalente sin riesgo" ? "selected" : ""}>Autovalente sin riesgo</option>
-                  <option value="Autovalente con riesgo" ${b.clasificacionEmpam === "Autovalente con riesgo" ? "selected" : ""}>Autovalente con riesgo</option>
-                  <option value="En riesgo de dependencia" ${b.clasificacionEmpam === "En riesgo de dependencia" ? "selected" : ""}>En riesgo de dependencia</option>
-                  <option value="Dependiente" ${b.clasificacionEmpam === "Dependiente" ? "selected" : ""}>Dependiente</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Adicciones — Resultado AUDIT</label>
-                <div class="flex gap-1.5">
-                  <select data-f="resultadoAuditEmpam" class="w-full border rounded p-1.5 ${res.audit ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}">
-                    <option value="">-- Seleccionar --</option>
-                    <option value="Beber sin Riesgo" ${(res.audit?.resultadoRayen || b.resultadoAuditEmpam) === "Beber sin Riesgo" ? "selected" : ""}>Beber sin Riesgo</option>
-                    <option value="Beber en Riesgo (Beber Riesgoso)" ${(res.audit?.resultadoRayen || b.resultadoAuditEmpam) === "Beber en Riesgo (Beber Riesgoso)" ? "selected" : ""}>Beber en Riesgo (Beber Riesgoso)</option>
-                    <option value="Consumo Perjudicial" ${(res.audit?.resultadoRayen || b.resultadoAuditEmpam) === "Consumo Perjudicial" ? "selected" : ""}>Consumo Perjudicial</option>
-                    <option value="Posible Consumo problema o dependencia" ${(res.audit?.resultadoRayen || b.resultadoAuditEmpam) === "Posible Consumo problema o dependencia" ? "selected" : ""}>Dependencia / Consumo problema</option>
+              <div class="p-3 bg-white grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Estado del Examen *</label>
+                  <select data-f="estadoExamenEmpam" class="w-full border rounded p-1.5 bg-white">
+                    <option value="Completado" ${b.estadoExamenEmpam === "Completado" ? "selected" : ""}>Completado</option>
+                    <option value="Pendiente" ${b.estadoExamenEmpam === "Pendiente" ? "selected" : ""}>Pendiente</option>
                   </select>
-                  <button type="button" onclick="abrirFormularioClinico('form-audit')" class="shrink-0 text-[11px] bg-white border border-[#18629c] text-[#18629c] hover:bg-blue-50 font-semibold px-2 rounded cursor-pointer">
-                    ${res.audit ? "Editar" : "AUDIT"}
-                  </button>
                 </div>
-                ${res.audit ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado: ${res.audit.puntaje} pts (${res.audit.categoria})</span>` : ""}
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Estado del Paciente *</label>
+                  <select data-f="estadoPacienteEmpam" class="w-full border rounded p-1.5 bg-white">
+                    <option value="Seguimiento" ${b.estadoPacienteEmpam === "Seguimiento" ? "selected" : ""}>Seguimiento</option>
+                    <option value="Ingreso" ${b.estadoPacienteEmpam === "Ingreso" ? "selected" : ""}>Ingreso</option>
+                    <option value="Egreso por Alta" ${b.estadoPacienteEmpam === "Egreso por Alta" ? "selected" : ""}>Egreso por Alta</option>
+                    <option value="Egreso por Traslado" ${b.estadoPacienteEmpam === "Egreso por Traslado" ? "selected" : ""}>Egreso por Traslado</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Riesgo Cardiovascular *</label>
+                  <select data-f="rcvEmpam" class="w-full border rounded p-1.5 bg-white">
+                    <option value="Bajo" ${b.rcvEmpam === "Bajo" ? "selected" : ""}>Bajo</option>
+                    <option value="Moderado" ${b.rcvEmpam === "Moderado" ? "selected" : ""}>Moderado</option>
+                    <option value="Alto" ${b.rcvEmpam === "Alto" ? "selected" : ""}>Alto</option>
+                    <option value="Muy Alto" ${b.rcvEmpam === "Muy Alto" ? "selected" : ""}>Muy Alto</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Programa Más AM Autovalentes</label>
+                  <select data-f="progMasAma" class="w-full border rounded p-1.5 bg-white">
+                    <option value="No" ${b.progMasAma === "No" ? "selected" : ""}>No / No aplica</option>
+                    <option value="Si (Se deriva)" ${b.progMasAma === "Si (Se deriva)" ? "selected" : ""}>Sí (Se deriva / Activo)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Vacuna Influenza (Anual)</label>
+                  <select data-f="vacInfluenza" class="w-full border rounded p-1.5 bg-white">
+                    <option value="Si" ${b.vacInfluenza === "Si" ? "selected" : ""}>Sí, al día</option>
+                    <option value="No" ${b.vacInfluenza === "No" ? "selected" : ""}>No / Pendiente</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Vacuna Neumocócica (≥65 años)</label>
+                  <select data-f="vacNeumo" class="w-full border rounded p-1.5 bg-white">
+                    <option value="Si" ${b.vacNeumo === "Si" ? "selected" : ""}>Sí, administrada</option>
+                    <option value="No" ${b.vacNeumo === "No" ? "selected" : ""}>No / Se indica</option>
+                  </select>
+                </div>
+                <div class="md:col-span-2">
+                  <label class="block font-bold text-slate-700 mb-1">PACAM (Alimentación Complementaria)</label>
+                  <select data-f="pacam" class="w-full border rounded p-1.5 bg-white">
+                    <option value="1.- LE CORRESPONDE Y RETIRA" ${b.pacam === "1.- LE CORRESPONDE Y RETIRA" ? "selected" : ""}>1.- Le corresponde y retira</option>
+                    <option value="2.- LE CORRESPONDE Y NO RETIRA" ${b.pacam === "2.- LE CORRESPONDE Y NO RETIRA" ? "selected" : ""}>2.- Le corresponde y no retira</option>
+                    <option value="3.- NO LE CORRESPONDE" ${b.pacam === "3.- NO LE CORRESPONDE" ? "selected" : ""}>3.- No le corresponde</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. MEDICIONES ANTROPOMÉTRICAS ADULTO MAYOR -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                2. Mediciones Antropométricas y Signos Vitales (Criterio Adulto Mayor MINSAL)
+              </div>
+              <div class="p-3 bg-blue-50/40 grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">PA Sentado (mmHg) *</label>
+                  <input type="text" data-f="pa" value="${b.pa || pac.datosActuales.pa || ""}" placeholder="Ej: ${tens.pa}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">PA de Pie (mmHg)</label>
+                  <input type="text" data-f="paPie" value="${b.paPie || ""}" placeholder="Ej: ${tens.paPie || '120/75'}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Pulso (lpm)</label>
+                  <input type="number" data-f="pulso" value="${b.pulso || ""}" placeholder="Ej: ${tens.pulso || '72'}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Circunferencia Cintura (cm)</label>
+                  <input type="number" data-f="cc" value="${b.cc || ""}" placeholder="Ej: ${tens.cc}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Peso (kg) *</label>
+                  <input type="number" step="0.1" id="empam-peso" data-f="peso" value="${b.peso || pac.datosActuales.peso || ""}" placeholder="Ej: ${tens.peso}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Talla (cm) *</label>
+                  <input type="number" id="empam-talla" data-f="talla" value="${b.talla || pac.datosActuales.talla || ""}" placeholder="Ej: ${tens.talla}" class="w-full border rounded p-1.5 bg-white" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">I.M.C. (Automático)</label>
+                  <input type="text" id="empam-imc" data-f="imc" value="${b.imc || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-[#18629c]" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Estado Nutricional (≥65 años)</label>
+                  <input type="text" id="empam-estado-nutri" data-f="estadoNutricional" value="${b.estadoNutricional || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-slate-800" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. DIAGNÓSTICO FUNCIONAL (EFAM, MMSE, BARTHEL, KATZ) -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                3. Diagnóstico Funcional (EFAM A/B, MMSE, Barthel y Katz)
+              </div>
+              <div class="p-3 bg-white space-y-3 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Puntaje EFAM Parte A (0 - 54) *</label>
+                    <input type="number" id="empam-efam-a" data-f="efamA" value="${valEfamA}" placeholder=">=43 Autovalente | <=42 Riesgo" class="w-full border rounded p-1.5 ${res.efamA ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                    ${res.efamA ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado: ${res.efamA.estado}</span>` : ""}
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Puntaje EFAM Parte B (0 - 62)</label>
+                    <input type="number" id="empam-efam-b" data-f="efamB" value="${valEfamB}" placeholder=">=46 Sin Riesgo | <=45 Con Riesgo" class="w-full border rounded p-1.5 ${res.efamB ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                    ${res.efamB ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado: ${res.efamB.estado}</span>` : ""}
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Puntaje MMSE Abreviado (0 - 19) *</label>
+                    <input type="number" id="empam-mmse" data-f="mmse" value="${valMmse}" placeholder=">=14 Normal | <=13 Alterado" class="w-full border rounded p-1.5 ${res.mmse ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                    ${res.mmse ? `<span class="text-[10px] text-emerald-700 font-semibold">Heredado: ${res.mmse.estado}</span>` : ""}
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Índice de Barthel (0 - 100)</label>
+                    <input type="text" data-f="barthel" value="${res.barthel ? `${res.barthel.puntaje} pts (${res.barthel.estado})` : (b.barthel || "")}" placeholder="Aplicar si limita AVD" class="w-full border rounded p-1.5 ${res.barthel ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Índice de Katz (Dependencia)</label>
+                    <select data-f="katz" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No aplica (Autovalente)" ${b.katz === "No aplica (Autovalente)" ? "selected" : ""}>No aplica (Autovalente)</option>
+                      <option value="Dependencia Leve" ${b.katz === "Dependencia Leve" ? "selected" : ""}>Dependencia Leve</option>
+                      <option value="Dependencia Moderada" ${b.katz === "Dependencia Moderada" ? "selected" : ""}>Dependencia Moderada</option>
+                      <option value="Dependencia Severa o Postrado" ${b.katz === "Dependencia Severa o Postrado" ? "selected" : ""}>Dependencia Severa o Postrado</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Clasificación Funcional Final EMPAM *</label>
+                    <select id="empam-clasif-final" data-f="clasificacionEmpam" class="w-full border rounded p-1.5 bg-white font-semibold">
+                      <option value="Autovalente sin riesgo" ${b.clasificacionEmpam === "Autovalente sin riesgo" ? "selected" : ""}>Autovalente sin riesgo</option>
+                      <option value="Autovalente con riesgo" ${b.clasificacionEmpam === "Autovalente con riesgo" ? "selected" : ""}>Autovalente con riesgo</option>
+                      <option value="En riesgo de dependencia" ${b.clasificacionEmpam === "En riesgo de dependencia" ? "selected" : ""}>En riesgo de dependencia</option>
+                      <option value="Dependiente" ${b.clasificacionEmpam === "Dependiente" ? "selected" : ""}>Dependiente</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">¿Asigna Plan de Seguimiento? (Si EFAM A ≤ 42)</label>
+                    <select data-f="planSeguimientoEfam" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No" ${b.planSeguimientoEfam === "No" ? "selected" : ""}>No</option>
+                      <option value="Si" ${b.planSeguimientoEfam === "Si" ? "selected" : ""}>Sí</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Refiere a GES Demencias (Si MMSE ≤ 13)</label>
+                    <select data-f="refiereGesDemencia" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No" ${b.refiereGesDemencia === "No" ? "selected" : ""}>No</option>
+                      <option value="Si" ${b.refiereGesDemencia === "Si" ? "selected" : ""}>Sí (Sospecha Alzheimer / Demencia)</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="empam-alerta-funcional" class="hidden p-2 rounded border text-xs font-medium"></div>
+              </div>
+            </div>
+
+            <!-- 4. RIESGO DE CAÍDAS (UNIPODAL DERECHA/IZQUIERDA Y TUG) -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide flex justify-between items-center">
+                <span>4. Riesgo de Caídas (Pruebas Motoras)</span>
+                <button type="button" onclick="document.getElementById('modal-pruebas-motoras').classList.remove('hidden');" class="bg-amber-400 hover:bg-amber-300 text-slate-900 px-2 py-0.5 rounded text-[10px] font-extrabold cursor-pointer">
+                  ⏱️ Abrir Cronómetro Animado
+                </button>
+              </div>
+              <div class="p-3 bg-white grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Estación Unipodal Derecha (seg)</label>
+                  <input type="number" id="empam-uni-der" data-f="unipodalDer" value="${valUniDer}" placeholder="Normal >=5s | Alt <4s" class="w-full border rounded p-1.5 ${(res.motoras?.der !== undefined && res.motoras?.der !== null) ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Estación Unipodal Izquierda (seg)</label>
+                  <input type="number" id="empam-uni-izq" data-f="unipodalIzq" value="${valUniIzq}" placeholder="Normal >=5s | Alt <4s" class="w-full border rounded p-1.5 ${(res.motoras?.izq !== undefined && res.motoras?.izq !== null) ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Timed Up and Go - TUG (seg)</label>
+                  <input type="number" id="empam-tug" data-f="tug" value="${valTug}" placeholder="<=10s Normal | 11-20 Leve | >20 Alto" class="w-full border rounded p-1.5 ${(res.motoras?.tug !== undefined && res.motoras?.tug !== '') ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-600 mb-1">Resultado TUG (Automático)</label>
+                  <input type="text" id="empam-res-tug" data-f="resultadoTug" value="${b.resultadoTug || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-slate-800" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. OBSERVACIONES AL APLICAR EFAM Y REDES DE APOYO -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                5. Observaciones Clínicas EFAM e Identificación de Redes de Apoyo
+              </div>
+              <div class="p-3 bg-white space-y-3 text-xs">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 bg-slate-50 p-2.5 rounded border border-slate-200">
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamMareos" ${b.efamMareos ? "checked" : ""} class="accent-[#18629c]"><span>Mareos</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamTemblor" ${b.efamTemblor ? "checked" : ""} class="accent-[#18629c]"><span>Temblor de reposo</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamEquilibrio" ${b.efamEquilibrio ? "checked" : ""} class="accent-[#18629c]"><span>Alt. del equilibrio</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamCaidas" ${b.efamCaidas ? "checked" : ""} class="accent-[#18629c]"><span>Caídas frecuentes</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamDolorCadera" ${b.efamDolorCadera ? "checked" : ""} class="accent-[#18629c]"><span>Dolor de cadera</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamDolorRodilla" ${b.efamDolorRodilla ? "checked" : ""} class="accent-[#18629c]"><span>Dolor de rodilla</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamDolorHombro" ${b.efamDolorHombro ? "checked" : ""} class="accent-[#18629c]"><span>Dolor de hombro</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamDolorEspalda" ${b.efamDolorEspalda ? "checked" : ""} class="accent-[#18629c]"><span>Dolor de espalda</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamAltVisual" ${b.efamAltVisual ? "checked" : ""} class="accent-[#18629c]"><span>Alteración Visual</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamAltAuditiva" ${b.efamAltAuditiva ? "checked" : ""} class="accent-[#18629c]"><span>Alteración Auditiva</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="efamBajaPeso" ${b.efamBajaPeso ? "checked" : ""} class="accent-[#18629c]"><span>Baja peso involunt. (6m)</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" data-f="amInstitucionalizado" ${b.amInstitucionalizado ? "checked" : ""} class="accent-[#18629c]"><span>AM Institucionalizado</span></label>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">En caso de problemas de salud/soledad, ¿tiene quien lo apoye?</label>
+                    <select data-f="tieneRedApoyo" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Si" ${b.tieneRedApoyo === "Si" ? "selected" : ""}>Sí, cuenta con red de apoyo</option>
+                      <option value="No" ${b.tieneRedApoyo === "No" ? "selected" : ""}>No tiene quien lo apoye</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">La ayuda proviene de:</label>
+                    <select data-f="origenRedApoyo" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Familia" ${b.origenRedApoyo === "Familia" ? "selected" : ""}>Familia</option>
+                      <option value="Amigos" ${b.origenRedApoyo === "Amigos" ? "selected" : ""}>Amigos</option>
+                      <option value="Vecinos" ${b.origenRedApoyo === "Vecinos" ? "selected" : ""}>Vecinos</option>
+                      <option value="Grupos Organizados" ${b.origenRedApoyo === "Grupos Organizados" ? "selected" : ""}>Grupos Organizados</option>
+                      <option value="Sin red" ${b.origenRedApoyo === "Sin red" ? "selected" : ""}>Sin red de apoyo</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 6. SALUD MENTAL (YESAVAGE, PFEFFER, MALTRATO), ADICCIONES Y EXÁMENES ANUALES -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                6. Salud Mental (Yesavage / Pfeffer / Maltrato), Adicciones y Exámenes Anuales
+              </div>
+              <div class="p-3 bg-white space-y-3 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Yesavage: Puntaje y Clasificación</label>
+                    <div class="flex gap-1.5">
+                      <input type="number" id="empam-yesavage-pts" data-f="yesavagePts" value="${valYesavagePts}" placeholder="Pts" class="w-16 border rounded p-1.5 ${res.yesavage ? 'bg-emerald-50 font-bold' : 'bg-white'}" />
+                      <select id="empam-yesavage" data-f="yesavage" class="flex-1 border rounded p-1.5 ${res.yesavage ? 'bg-emerald-50 font-bold' : 'bg-white'}">
+                        <option value="Adulto Mayor Normal (0-5 pts)" ${valYesavage.includes("Normal") ? "selected" : ""}>Normal (0-5 pts)</option>
+                        <option value="Depresión de Intensidad Creciente (>=6 pts)" ${valYesavage.includes("Depresión") ? "selected" : ""}>Depresión (≥6 pts)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Cuestionario Pfeffer (Si Yesavage ≥ 6)</label>
+                    <div class="flex gap-1.5">
+                      <input type="number" id="empam-pfeffer-pts" data-f="pfefferPts" value="${b.pfefferPts || ""}" placeholder="Pts" class="w-16 border rounded p-1.5 bg-white" />
+                      <select id="empam-pfeffer-res" data-f="pfefferRes" class="flex-1 border rounded p-1.5 bg-white">
+                        <option value="No aplica" ${b.pfefferRes === "No aplica" ? "selected" : ""}>No aplica</option>
+                        <option value="Normal (<=5 pts)" ${b.pfefferRes === "Normal (<=5 pts)" ? "selected" : ""}>Normal (≤5 pts)</option>
+                        <option value="Alterado (>=6 pts)" ${b.pfefferRes === "Alterado (>=6 pts)" ? "selected" : ""}>Alterado (≥6 pts)</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Sospecha de Maltrato</label>
+                    <select data-f="sospechaMaltrato" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No" ${b.sospechaMaltrato === "No" ? "selected" : ""}>No</option>
+                      <option value="Si" ${b.sospechaMaltrato === "Si" ? "selected" : ""}>Sí (Activar protocolo)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div id="empam-alerta-mental" class="hidden p-2 rounded border text-xs font-medium"></div>
+
+                <!-- Exámenes Anuales y Adicciones -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Glicemia Anual (mg/dL)</label>
+                    <input type="text" data-f="glicemiaEmpam" value="${b.glicemiaEmpam || ""}" placeholder="${lab.glicemia || 'Ej: 95'}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Colesterol Total (mg/dL)</label>
+                    <input type="text" data-f="colTotalEmpam" value="${b.colTotalEmpam || ""}" placeholder="${lab.colTotal || 'Ej: 185'}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Baciloscopía Expectoración</label>
+                    <select data-f="baciloscopia" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No aplica" ${b.baciloscopia === "No aplica" ? "selected" : ""}>No aplica (Sin tos >15d)</option>
+                      <option value="Negativo" ${b.baciloscopia === "Negativo" ? "selected" : ""}>Negativo</option>
+                      <option value="Positivo" ${b.baciloscopia === "Positivo" ? "selected" : ""}>Positivo</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Resultado VDRL</label>
+                    <select data-f="vdrl" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Normal" ${b.vdrl === "Normal" ? "selected" : ""}>Normal / No reactivo</option>
+                      <option value="Alterado" ${b.vdrl === "Alterado" ? "selected" : ""}>Alterado</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Adicciones — Resultado AUDIT</label>
+                    <div class="flex gap-1.5">
+                      <select data-f="resultadoAuditEmpam" class="w-full border rounded p-1.5 ${res.audit ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}">
+                        <option value="">-- Seleccionar --</option>
+                        <option value="Beber sin Riesgo" ${(res.audit?.resultadoRayen || b.resultadoAuditEmpam) === "Beber sin Riesgo" ? "selected" : ""}>Beber sin Riesgo</option>
+                        <option value="Beber en Riesgo (Beber Riesgoso)" ${(res.audit?.resultadoRayen || b.resultadoAuditEmpam) === "Beber en Riesgo (Beber Riesgoso)" ? "selected" : ""}>Beber en Riesgo (Beber Riesgoso)</option>
+                        <option value="Consumo Perjudicial" ${(res.audit?.resultadoRayen || b.resultadoAuditEmpam) === "Consumo Perjudicial" ? "selected" : ""}>Consumo Perjudicial</option>
+                        <option value="Posible Consumo problema o dependencia" ${(res.audit?.resultadoRayen || b.resultadoAuditEmpam) === "Posible Consumo problema o dependencia" ? "selected" : ""}>Dependencia / Consumo problema</option>
+                      </select>
+                      <button type="button" onclick="abrirFormularioClinico('form-audit')" class="shrink-0 text-[11px] bg-white border border-[#18629c] text-[#18629c] hover:bg-blue-50 font-semibold px-2 rounded cursor-pointer">
+                        ${res.audit ? "Editar" : "AUDIT"}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Tabaquismo (Estrategia 5A's) / Indicaciones</label>
+                    <input type="text" data-f="tabaquismo5a" value="${b.tabaquismo5a || ""}" placeholder="Ej: No fuma / Consejería antitabáquica + Próximo control 1 año" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                </div>
               </div>
             </div>
           </div>
         `;
+
+        const calcularEMPAM = () => {
+          // 1. IMC y Estado Nutricional Adulto Mayor MINSAL
+          const peso = parseFloat(document.getElementById("empam-peso").value);
+          const tallaCm = parseFloat(document.getElementById("empam-talla").value);
+          if (peso > 0 && tallaCm > 0) {
+            const tallaM = tallaCm / 100;
+            const imc = peso / (tallaM * tallaM);
+            document.getElementById("empam-imc").value = imc.toFixed(1);
+
+            let estado = "Normal";
+            if (imc <= 23.0) estado = "Bajo Peso";
+            else if (imc < 28.0) estado = "Normal";
+            else if (imc < 32.0) estado = "Sobrepeso";
+            else estado = "Obesidad";
+            document.getElementById("empam-estado-nutri").value = estado;
+          }
+
+          // 2. Resultado Timed Up and Go (TUG)
+          const tug = parseFloat(document.getElementById("empam-tug").value);
+          const inputResTug = document.getElementById("empam-res-tug");
+          if (!isNaN(tug) && tug > 0) {
+            if (tug <= 10) inputResTug.value = "Normal (<= 10 seg)";
+            else if (tug <= 20) inputResTug.value = "Riesgo Leve de Caídas (11-20s)";
+            else inputResTug.value = "Alto Riesgo de Caídas (> 20s)";
+          }
+
+          // 3. Alertas funcionales EFAM A / B
+          const efamA = parseFloat(document.getElementById("empam-efam-a").value);
+          const efamB = parseFloat(document.getElementById("empam-efam-b").value);
+          const alertaFunc = document.getElementById("empam-alerta-funcional");
+          if (!isNaN(efamA) && efamA > 0) {
+            alertaFunc.classList.remove("hidden");
+            if (efamA <= 42) {
+              alertaFunc.className = "p-2 rounded border text-xs font-medium bg-amber-50 border-amber-400 text-amber-900";
+              alertaFunc.textContent = "⚠️ EFAM Parte A <= 42 pts (Riesgo de dependencia): NO aplique Parte B del EFAM y asigne Plan de Seguimiento.";
+            } else if (!isNaN(efamB) && efamB > 0) {
+              alertaFunc.className = "p-2 rounded border text-xs font-medium bg-emerald-50 border-emerald-400 text-emerald-900";
+              alertaFunc.textContent = efamB >= 46
+                ? "✅ EFAM A >= 43 y EFAM B >= 46: Persona Autovalente sin Riesgo."
+                : "⚠️ EFAM A >= 43 y EFAM B <= 45: Persona Autovalente con Riesgo.";
+            } else {
+              alertaFunc.className = "p-2 rounded border text-xs font-medium bg-blue-50 border-blue-300 text-blue-900";
+              alertaFunc.textContent = "ℹ️ EFAM Parte A >= 43 pts (Autovalente): Corresponde aplicar EFAM Parte B para discriminar con o sin riesgo.";
+            }
+          } else {
+            alertaFunc.classList.add("hidden");
+          }
+
+          // 4. Alertas Salud Mental (Yesavage / Pfeffer)
+          const yesPts = parseFloat(document.getElementById("empam-yesavage-pts").value);
+          const pfefferPts = parseFloat(document.getElementById("empam-pfeffer-pts").value);
+          const pfefferSel = document.getElementById("empam-pfeffer-res");
+          if (!isNaN(pfefferPts) && document.getElementById("empam-pfeffer-pts").value !== "") {
+            pfefferSel.value = pfefferPts >= 6 ? "Alterado (>=6 pts)" : "Normal (<=5 pts)";
+          }
+
+          const alertaMental = document.getElementById("empam-alerta-mental");
+          if ((!isNaN(yesPts) && yesPts >= 6) || pfefferSel.value === "Alterado (>=6 pts)") {
+            alertaMental.classList.remove("hidden");
+            alertaMental.className = "p-2 rounded border text-xs font-medium bg-amber-50 border-amber-400 text-amber-900";
+            alertaMental.textContent = pfefferSel.value === "Alterado (>=6 pts)"
+              ? "⚠️ Pfeffer Alterado (>= 6 pts): Proceder según Norma Técnica, aplicar Índice de Katz y derivar a Médico."
+              : "⚠️ Yesavage >= 6 pts (Depresión de intensidad creciente): Derivar a Salud Mental (GES Depresión) y aplicar Cuestionario Pfeffer.";
+          } else {
+            alertaMental.classList.add("hidden");
+          }
+
+          guardarBorradorFormularioActual();
+        };
+
+        cuerpo.querySelectorAll("input, select").forEach(el => {
+          el.addEventListener("input", calcularEMPAM);
+          el.addEventListener("change", calcularEMPAM);
+        });
+        calcularEMPAM();
       // =====================================================================
-      // 3. FORMULARIO MAESTRO: EMPA — Hereda AUDIT y filtra por sexo
+      // 3. FORMULARIO MAESTRO: EMPA COMPLETO (MINSAL / RAYÉN) — Filtro Sexo/Edad
       // =====================================================================
       } else if (formId === "form-empa") {
         const valAudit = res.audit ? res.audit.puntaje : (b.audit || "");
         const esMujer = pac.sexo === "Femenino";
+        const aplicaPap = esMujer && pac.edad >= 25 && pac.edad <= 64;
+        const aplicaClimaterio = esMujer && pac.edad >= 45 && pac.edad <= 64;
 
-        const camposFemeninos = esMujer ? `
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Estado PAP (Mujeres 25 - 64 años)</label>
-              <select data-f="pap" class="w-full border rounded p-1.5 bg-white">
-                <option value="No aplica" ${b.pap === "No aplica" ? "selected" : ""}>No aplica</option>
-                <option value="Vigente" ${b.pap === "Vigente" ? "selected" : ""}>Vigente (<3 años)</option>
-                <option value="Atrasado / Se deriva" ${b.pap === "Atrasado / Se deriva" ? "selected" : ""}>Atrasado / Se deriva a toma</option>
-              </select>
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Estado Mamografía (Mujeres 50 - 69 años)</label>
-              <select data-f="mamografia" class="w-full border rounded p-1.5 bg-white">
-                <option value="No aplica" ${b.mamografia === "No aplica" ? "selected" : ""}>No aplica</option>
-                <option value="Vigente" ${b.mamografia === "Vigente" ? "selected" : ""}>Vigente (<2 años)</option>
-                <option value="Atrasada / Se solicita" ${b.mamografia === "Atrasada / Se solicita" ? "selected" : ""}>Atrasada / Se solicita orden</option>
-              </select>
+        // Bloque exclusivo femenino según edad MINSAL
+        const seccionFemeninaHTML = esMujer ? `
+            <div class="border border-pink-300 rounded-lg overflow-hidden">
+              <div class="bg-pink-700 text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                6. Tamizaje Preventivo Mujer (${aplicaClimaterio ? "25–64 años / Climaterio 45–64" : aplicaPap ? "25–64 años" : "Según edad y factores de riesgo"})
+              </div>
+              <div class="p-3 bg-pink-50/40 space-y-3 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">¿PAP Vigente? (Mujeres 25–64 años)</label>
+                    <select id="empa-pap-vigente" data-f="papVigente" class="w-full border rounded p-1.5 bg-white">
+                      <option value="${aplicaPap ? 'Sí' : 'No aplica'}" ${(b.papVigente || (aplicaPap ? 'Sí' : 'No aplica')) === "Sí" ? "selected" : ""}>Sí, vigente (<3 años)</option>
+                      <option value="No (Se toma PAP)" ${b.papVigente === "No (Se toma PAP)" ? "selected" : ""}>No vigente (Se toma PAP)</option>
+                      <option value="No aplica" ${(b.papVigente || (!aplicaPap ? 'No aplica' : '')) === "No aplica" ? "selected" : ""}>No aplica por edad</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Resultado Último PAP</label>
+                    <select data-f="resultadoPap" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Normal / Satisfactoria" ${b.resultadoPap === "Normal / Satisfactoria" ? "selected" : ""}>Normal / Satisfactoria</option>
+                      <option value="En espera / Recién tomado" ${b.resultadoPap === "En espera / Recién tomado" ? "selected" : ""}>En espera / Recién tomado</option>
+                      <option value="Atípico / Alterado (Derivar)" ${b.resultadoPap === "Atípico / Alterado (Derivar)" ? "selected" : ""}>Atípico / Alterado (Derivar)</option>
+                      <option value="Sin antecedente" ${b.resultadoPap === "Sin antecedente" ? "selected" : ""}>Sin antecedente</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Mamografía Vigente (45–64 años)</label>
+                    <select id="empa-mamo-vigente" data-f="mamografiaVigente" class="w-full border rounded p-1.5 bg-white">
+                      <option value="${aplicaClimaterio ? 'Sí' : 'No aplica'}" ${(b.mamografiaVigente || (aplicaClimaterio ? 'Sí' : 'No aplica')) === "Sí" ? "selected" : ""}>Sí, vigente (<2 años)</option>
+                      <option value="No (Se solicita orden)" ${b.mamografiaVigente === "No (Se solicita orden)" ? "selected" : ""}>No vigente (Se solicita orden)</option>
+                      <option value="No aplica" ${(b.mamografiaVigente || (!aplicaClimaterio ? 'No aplica' : '')) === "No aplica" ? "selected" : ""}>No aplica</option>
+                    </select>
+                  </div>
+                </div>
+
+                ${aplicaClimaterio ? `
+                <div class="pt-2 border-t border-pink-200 space-y-2.5">
+                  <div class="font-bold text-pink-900">Evaluación Climaterio (45 a 64 años):</div>
+                  <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">BI-RADS Mamografía</label>
+                      <select data-f="birads" class="w-full border rounded p-1.5 bg-white">
+                        <option value="No aplica" ${b.birads === "No aplica" ? "selected" : ""}>Sin informe / Pendiente</option>
+                        <option value="Categoría 1" ${b.birads === "Categoría 1" ? "selected" : ""}>Categoría 1 (Normal)</option>
+                        <option value="Categoría 2" ${b.birads === "Categoría 2" ? "selected" : ""}>Categoría 2 (Benigno)</option>
+                        <option value="Categoría 0" ${b.birads === "Categoría 0" ? "selected" : ""}>Categoría 0 (Incompleto)</option>
+                        <option value="Categoría 3" ${b.birads === "Categoría 3" ? "selected" : ""}>Categoría 3 (Control 6m)</option>
+                        <option value="Categoría 4-5" ${b.birads === "Categoría 4-5" ? "selected" : ""}>Categoría 4–5 (Sospecha)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">Pérdida Estatura ≥ 7 cm</label>
+                      <select data-f="perdidaEstatura" class="w-full border rounded p-1.5 bg-white">
+                        <option value="No" ${b.perdidaEstatura === "No" ? "selected" : ""}>No</option>
+                        <option value="Sí" ${b.perdidaEstatura === "Sí" ? "selected" : ""}>Sí</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">Colesterol HDL (mg/dL)</label>
+                      <input type="number" id="empa-hdl" data-f="hdlEmpa" value="${b.hdlEmpa || ""}" placeholder="${lab.colHdl || 'Alerta <=50'}" class="w-full border rounded p-1.5 bg-white" />
+                    </div>
+                    <div>
+                      <label class="block font-semibold text-slate-700 mb-1">Triglicéridos (mg/dL)</label>
+                      <input type="number" id="empa-tg" data-f="tgEmpa" value="${b.tgEmpa || ""}" placeholder="${lab.trigliceridos || 'Alerta >=150'}" class="w-full border rounded p-1.5 bg-white" />
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-2 bg-white p-2 rounded border border-pink-200">
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" id="empa-clim-triste" data-f="climTriste" ${b.climTriste ? "checked" : ""} class="accent-pink-700">
+                      <span>Triste/deprimida casi todos los días</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" id="empa-clim-interes" data-f="climInteres" ${b.climInteres ? "checked" : ""} class="accent-pink-700">
+                      <span>Pérdida de interés/disfrute</span>
+                    </label>
+                    <label class="flex items-center gap-1.5 cursor-pointer">
+                      <input type="checkbox" id="empa-clim-2sem" data-f="clim2Sem" ${b.clim2Sem ? "checked" : ""} class="accent-pink-700">
+                      <span>Síntomas duran > 2 semanas</span>
+                    </label>
+                  </div>
+                  <div id="empa-alerta-climaterio" class="hidden p-2 rounded border text-xs font-medium"></div>
+                </div>
+                ` : ""}
+              </div>
             </div>
         ` : "";
 
         cuerpo.innerHTML = `
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-blue-50/70 border border-blue-200 p-3 rounded">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Puntaje Total (AUDIT) *</label>
-              <div class="flex gap-1.5">
-                <input type="number" data-f="audit" value="${valAudit}" placeholder="0 - 40" class="w-full border rounded p-1.5 ${res.audit ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
-                <button type="button" onclick="abrirFormularioClinico('form-audit')" class="shrink-0 text-[11px] bg-white border border-[#18629c] text-[#18629c] hover:bg-blue-50 font-semibold px-2 rounded cursor-pointer">
-                  ${res.audit ? "Editar" : "Aplicar"}
-                </button>
+          <div class="space-y-4">
+            <!-- 1. ESTADO GENERAL Y RIESGO CARDIOVASCULAR -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                1. Estado EMPA y Estratificación Riesgo Cardiovascular
+              </div>
+              <div class="p-3 bg-white grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Estado del Examen *</label>
+                  <select data-f="estadoExamenEmpa" class="w-full border rounded p-1.5 bg-white">
+                    <option value="EMP VIGENTE INFORMADO" ${b.estadoExamenEmpa === "EMP VIGENTE INFORMADO" ? "selected" : ""}>EMP Vigente Informado</option>
+                    <option value="EMP INCOMPLETO" ${b.estadoExamenEmpa === "EMP INCOMPLETO" ? "selected" : ""}>EMP Incompleto (Ex. pendientes)</option>
+                    <option value="EMP VIGENTE NO INFORMADO" ${b.estadoExamenEmpa === "EMP VIGENTE NO INFORMADO" ? "selected" : ""}>EMP Vigente No Informado</option>
+                    <option value="EMP-No vigente" ${b.estadoExamenEmpa === "EMP-No vigente" ? "selected" : ""}>EMP No Vigente</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Riesgo Cardiovascular *</label>
+                  <select data-f="rcvEmpa" class="w-full border rounded p-1.5 bg-white">
+                    <option value="Bajo" ${b.rcvEmpa === "Bajo" ? "selected" : ""}>Bajo</option>
+                    <option value="Moderado" ${b.rcvEmpa === "Moderado" ? "selected" : ""}>Moderado</option>
+                    <option value="Alto" ${b.rcvEmpa === "Alto" ? "selected" : ""}>Alto</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Riesgo Coronario 10 años</label>
+                  <select data-f="rcvCoronario10" class="w-full border rounded p-1.5 bg-white">
+                    <option value="Bajo" ${b.rcvCoronario10 === "Bajo" ? "selected" : ""}>Bajo</option>
+                    <option value="Moderado" ${b.rcvCoronario10 === "Moderado" ? "selected" : ""}>Moderado</option>
+                    <option value="Alto" ${b.rcvCoronario10 === "Alto" ? "selected" : ""}>Alto</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">¿Síndrome Metabólico?</label>
+                  <select data-f="sindromeMetabolicoEmpa" class="w-full border rounded p-1.5 bg-white">
+                    <option value="No" ${b.sindromeMetabolicoEmpa === "No" ? "selected" : ""}>No</option>
+                    <option value="Sí" ${b.sindromeMetabolicoEmpa === "Sí" ? "selected" : ""}>Sí</option>
+                  </select>
+                </div>
               </div>
             </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Resultado AUDIT (Heredado)</label>
-              <select data-f="resultadoAudit" class="w-full border rounded p-1.5 ${res.audit ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}">
-                <option value="Beber sin Riesgo" ${(res.audit?.resultadoRayen || b.resultadoAudit) === "Beber sin Riesgo" ? "selected" : ""}>Beber sin Riesgo</option>
-                <option value="Beber en Riesgo (Beber Riesgoso)" ${(res.audit?.resultadoRayen || b.resultadoAudit) === "Beber en Riesgo (Beber Riesgoso)" ? "selected" : ""}>Beber en Riesgo (Beber Riesgoso)</option>
-                <option value="Consumo Perjudicial" ${(res.audit?.resultadoRayen || b.resultadoAudit) === "Consumo Perjudicial" ? "selected" : ""}>Consumo Perjudicial</option>
-                <option value="Posible Consumo problema o dependencia" ${(res.audit?.resultadoRayen || b.resultadoAudit) === "Posible Consumo problema o dependencia" ? "selected" : ""}>Posible Consumo problema o dependencia</option>
-              </select>
+
+            <!-- 2. HÁBITOS: ALCOHOL (AUDIT), TABACO Y ACTIVIDAD FÍSICA -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                2. Hábitos (Alcohol / AUDIT, Tabaco y Actividad Física)
+              </div>
+              <div class="p-3 bg-blue-50/40 space-y-3 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Puntaje Total (AUDIT) *</label>
+                    <div class="flex gap-1.5">
+                      <input type="number" data-f="audit" value="${valAudit}" placeholder="0 - 40" class="w-full border rounded p-1.5 ${res.audit ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}" />
+                      <button type="button" onclick="abrirFormularioClinico('form-audit')" class="shrink-0 text-[11px] bg-white border border-[#18629c] text-[#18629c] hover:bg-blue-50 font-semibold px-2 rounded cursor-pointer">
+                        ${res.audit ? "Editar" : "Aplicar"}
+                      </button>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Resultado AUDIT (Heredado)</label>
+                    <select data-f="resultadoAudit" class="w-full border rounded p-1.5 ${res.audit ? 'bg-emerald-50 font-bold text-emerald-900' : 'bg-white'}">
+                      <option value="Beber sin Riesgo" ${(res.audit?.resultadoRayen || b.resultadoAudit) === "Beber sin Riesgo" ? "selected" : ""}>Beber sin Riesgo</option>
+                      <option value="Beber en Riesgo (Beber Riesgoso)" ${(res.audit?.resultadoRayen || b.resultadoAudit) === "Beber en Riesgo (Beber Riesgoso)" ? "selected" : ""}>Beber en Riesgo (Beber Riesgoso)</option>
+                      <option value="Consumo Perjudicial" ${(res.audit?.resultadoRayen || b.resultadoAudit) === "Consumo Perjudicial" ? "selected" : ""}>Consumo Perjudicial</option>
+                      <option value="Posible Consumo problema o dependencia" ${(res.audit?.resultadoRayen || b.resultadoAudit) === "Posible Consumo problema o dependencia" ? "selected" : ""}>Posible Consumo problema o dependencia</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Consejería según Consumo Alcohol</label>
+                    <select data-f="consejeriaAlcohol" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Sí (Intervención Mínima / Breve)" ${b.consejeriaAlcohol === "Sí (Intervención Mínima / Breve)" ? "selected" : ""}>Sí (Intervención Mínima / Breve)</option>
+                      <option value="Derivación Asistida (AUDIT >=16)" ${b.consejeriaAlcohol === "Derivación Asistida (AUDIT >=16)" ? "selected" : ""}>Derivación Asistida (AUDIT ≥16)</option>
+                      <option value="No" ${b.consejeriaAlcohol === "No" ? "selected" : ""}>No</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3 pt-2 border-t border-slate-200">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">¿Usted Fuma? *</label>
+                    <select id="empa-fuma" data-f="tabaco" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No fuma" ${b.tabaco === "No fuma" ? "selected" : ""}>No fuma</option>
+                      <option value="Fumador activo" ${b.tabaco === "Fumador activo" ? "selected" : ""}>Sí, fumador activo</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Si fuma, ¿Quiere dejar de fumar?</label>
+                    <select data-f="quiereDejarFumar" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No aplica" ${b.quiereDejarFumar === "No aplica" ? "selected" : ""}>No aplica</option>
+                      <option value="Sí" ${b.quiereDejarFumar === "Sí" ? "selected" : ""}>Sí</option>
+                      <option value="No" ${b.quiereDejarFumar === "No" ? "selected" : ""}>No</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Consejería Antitabáquica</label>
+                    <select data-f="consejeriaTabaco" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No aplica" ${b.consejeriaTabaco === "No aplica" ? "selected" : ""}>No aplica</option>
+                      <option value="Derivación a Consejería con profesional" ${b.consejeriaTabaco === "Derivación a Consejería con profesional" ? "selected" : ""}>Derivación a Consejería</option>
+                      <option value="Consejo Breve Anti tabáquico" ${b.consejeriaTabaco === "Consejo Breve Anti tabáquico" ? "selected" : ""}>Consejo Breve Antitabáquico</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Realiza Actividad Física *</label>
+                    <select data-f="actFisicaEmpa" class="w-full border rounded p-1.5 bg-white">
+                      <option value="No" ${b.actFisicaEmpa === "No" ? "selected" : ""}>No (Sedentario)</option>
+                      <option value="Sí" ${b.actFisicaEmpa === "Sí" ? "selected" : ""}>Sí (≥150 min/sem)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Consumo de Tabaco *</label>
-              <select data-f="tabaco" class="w-full border rounded p-1.5 bg-white">
-                <option value="No fuma" ${b.tabaco === "No fuma" ? "selected" : ""}>No fuma</option>
-                <option value="Fumador activo" ${b.tabaco === "Fumador activo" ? "selected" : ""}>Fumador activo</option>
-              </select>
+
+            <!-- 3. ESTADO NUTRICIONAL Y PRESIÓN ARTERIAL -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                3. Estado Nutricional y Tamizaje Hipertensión Arterial
+              </div>
+              <div class="p-3 bg-white space-y-3 text-xs">
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Peso (kg) *</label>
+                    <input type="number" step="0.1" id="empa-peso" data-f="peso" value="${b.peso || pac.datosActuales.peso || ""}" placeholder="Ej: ${tens.peso}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Talla (cm) *</label>
+                    <input type="number" id="empa-talla" data-f="talla" value="${b.talla || pac.datosActuales.talla || ""}" placeholder="Ej: ${tens.talla}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">I.M.C. (Automático)</label>
+                    <input type="text" id="empa-imc" data-f="imc" value="${b.imc || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-[#18629c]" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Calificación Nutricional IMC</label>
+                    <input type="text" id="empa-calif-nutri" data-f="califNutricional" value="${b.califNutricional || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-slate-800" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Circunferencia Cintura (cm)</label>
+                    <input type="number" id="empa-cc" data-f="cc" value="${b.cc || ""}" placeholder="Ej: ${tens.cc}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Riesgo Abdominal (${esMujer ? "Mujer >=88" : "Hombre >=102"})</label>
+                    <input type="text" id="empa-riesgo-cc" data-f="riesgoAbdominal" value="${b.riesgoAbdominal || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-slate-700" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Presión Arterial (mmHg) *</label>
+                    <input type="text" id="empa-pa" data-f="pa" value="${b.pa || pac.datosActuales.pa || ""}" placeholder="Ej: ${tens.pa}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Consejería Alimentación/Act. Física</label>
+                    <select data-f="consejeria" class="w-full border rounded p-1.5 bg-white">
+                      <option value="Sí" ${b.consejeria === "Sí" ? "selected" : ""}>Sí, realizada</option>
+                      <option value="No" ${b.consejeria === "No" ? "selected" : ""}>Pendiente</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="empa-alerta-pa" class="hidden p-2 rounded border text-xs font-medium"></div>
+              </div>
             </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Glicemia en ayunas (mg/dL)</label>
-              <input type="number" data-f="glicemia" value="${b.glicemia || ""}" placeholder="Normal < 100 mg/dL" class="w-full border rounded p-1.5 bg-white" />
+
+            <!-- 4. DIABETES MELLITUS Y DISLIPIDEMIA (>= 40 AÑOS) -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                4. Tamizaje Diabetes Mellitus y Dislipidemia (40 años o más)
+              </div>
+              <div class="p-3 bg-white space-y-3 text-xs">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Glicemia en Ayunas (mg/dL)</label>
+                    <input type="number" id="empa-glicemia" data-f="glicemia" value="${b.glicemia || ""}" placeholder="${lab.glicemia || 'Normal < 100'}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Conducta Glicemia (MINSAL)</label>
+                    <input type="text" id="empa-conducta-gli" data-f="conductaGlicemia" value="${b.conductaGlicemia || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-slate-700" />
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Colesterol Total (mg/dL) [≥40a]</label>
+                    <input type="number" id="empa-colesterol" data-f="colesterolTotal" value="${b.colesterolTotal || ""}" placeholder="${lab.colTotal || 'Normal < 200'}" class="w-full border rounded p-1.5 bg-white" />
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-600 mb-1">Conducta Colesterol (MINSAL)</label>
+                    <input type="text" id="empa-conducta-col" data-f="conductaColesterol" value="${b.conductaColesterol || ""}" readonly class="w-full border rounded p-1.5 bg-slate-100 font-bold text-slate-700" />
+                  </div>
+                </div>
+                <div id="empa-alerta-metabolica" class="hidden p-2 rounded border text-xs font-medium"></div>
+              </div>
             </div>
-            ${camposFemeninos}
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Consejería Preventiva Realizada</label>
-              <select data-f="consejeria" class="w-full border rounded p-1.5 bg-white">
-                <option value="Sí" ${b.consejeria === "Sí" ? "selected" : ""}>Sí, realizada</option>
-                <option value="No" ${b.consejeria === "No" ? "selected" : ""}>Pendiente</option>
-              </select>
+
+            <!-- 5. INFECCIONES DE TRANSMISIÓN SEXUAL (SÍFILIS / VIH) Y TUBERCULOSIS -->
+            <div class="border border-slate-300 rounded-lg overflow-hidden">
+              <div class="bg-[#18629c] text-white px-3 py-1.5 font-bold text-xs uppercase tracking-wide">
+                5. Tamizaje Sífilis (Población Riesgo), VIH y Tuberculosis
+              </div>
+              <div class="p-3 bg-white grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Sífilis (VDRL / RPR)</label>
+                  <select data-f="vdrlEmpa" class="w-full border rounded p-1.5 bg-white">
+                    <option value="No corresponde (Sin factor riesgo)" ${b.vdrlEmpa === "No corresponde (Sin factor riesgo)" ? "selected" : ""}>No corresponde (Sin factor riesgo)</option>
+                    <option value="No Reactivo / Normal" ${b.vdrlEmpa === "No Reactivo / Normal" ? "selected" : ""}>No Reactivo / Normal</option>
+                    <option value="Reactivo / En estudio (Referir ITS)" ${b.vdrlEmpa === "Reactivo / En estudio (Referir ITS)" ? "selected" : ""}>Reactivo / En estudio (Referir ITS)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Tamizaje VIH</label>
+                  <select data-f="vihEmpa" class="w-full border rounded p-1.5 bg-white">
+                    <option value="No solicitado" ${b.vihEmpa === "No solicitado" ? "selected" : ""}>No solicitado</option>
+                    <option value="Negativo" ${b.vihEmpa === "Negativo" ? "selected" : ""}>Negativo</option>
+                    <option value="En espera / Muestra tomada" ${b.vihEmpa === "En espera / Muestra tomada" ? "selected" : ""}>En espera / Muestra tomada</option>
+                    <option value="Reactivo / Positivo" ${b.vihEmpa === "Reactivo / Positivo" ? "selected" : ""}>Reactivo / Positivo</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">¿Tos productiva > 15 días? (TBC)</label>
+                  <select id="empa-tos-tbc" data-f="tosTbc" class="w-full border rounded p-1.5 bg-white">
+                    <option value="No" ${b.tosTbc === "No" ? "selected" : ""}>No</option>
+                    <option value="Sí (Solicitar Baciloscopía)" ${b.tosTbc === "Sí (Solicitar Baciloscopía)" ? "selected" : ""}>Sí (Solicitar Baciloscopía x2)</option>
+                  </select>
+                </div>
+              </div>
             </div>
+
+            ${seccionFemeninaHTML}
           </div>
         `;
+
+        const calcularEMPA = () => {
+          // 1. IMC y Calificación Nutricional MINSAL
+          const peso = parseFloat(document.getElementById("empa-peso").value);
+          const tallaCm = parseFloat(document.getElementById("empa-talla").value);
+          if (peso > 0 && tallaCm > 0) {
+            const tallaM = tallaCm / 100;
+            const imc = peso / (tallaM * tallaM);
+            document.getElementById("empa-imc").value = imc.toFixed(1);
+
+            let calif = "Normal";
+            if (imc < 18.5) calif = "Bajo peso";
+            else if (imc < 25.0) calif = "Normal";
+            else if (imc < 30.0) calif = "Sobrepeso (Consejería)";
+            else calif = "Obeso(a) (Consejería)";
+            document.getElementById("empa-calif-nutri").value = calif;
+          }
+
+          // 2. Circunferencia Abdominal por Sexo
+          const cc = parseFloat(document.getElementById("empa-cc").value);
+          if (cc > 0) {
+            const limiteCc = esMujer ? 88 : 102;
+            document.getElementById("empa-riesgo-cc").value = cc >= limiteCc
+              ? `Elevada (>=${limiteCc} cm)`
+              : `Normal (<${limiteCc} cm)`;
+          }
+
+          // 3. Presión Arterial (PAS >=140 o PAD >=90 -> Perfil PA)
+          const paStr = (document.getElementById("empa-pa").value || "").trim();
+          const alertaPa = document.getElementById("empa-alerta-pa");
+          const matchPa = paStr.match(/^(\d{2,3})\s*\/\s*(\d{2,3})$/);
+          if (matchPa) {
+            const pas = parseInt(matchPa[1], 10);
+            const pad = parseInt(matchPa[2], 10);
+            if (pas >= 140 || pad >= 90) {
+              alertaPa.classList.remove("hidden");
+              alertaPa.className = "p-2 rounded border text-xs font-medium bg-amber-50 border-amber-400 text-amber-900";
+              alertaPa.textContent = `⚠️ PA Elevada (${pas}/${pad} mmHg >= 140/90): Referir a Perfil de Presión Arterial según norma EMPA.`;
+            } else {
+              alertaPa.classList.add("hidden");
+            }
+          } else {
+            alertaPa.classList.add("hidden");
+          }
+
+          // 4. Glicemia y Colesterol Total
+          const gli = parseFloat(document.getElementById("empa-glicemia").value);
+          const col = parseFloat(document.getElementById("empa-colesterol").value);
+          const condGli = document.getElementById("empa-conducta-gli");
+          const condCol = document.getElementById("empa-conducta-col");
+          const alertaMet = document.getElementById("empa-alerta-metabolica");
+          const mensajesMet = [];
+
+          if (!isNaN(gli) && gli > 0) {
+            if (gli >= 126) {
+              condGli.value = ">=126: Confirmación DM";
+              mensajesMet.push("Glicemia >= 126 mg/dL: Solicitar 2ª glicemia en ayunas y sugerir sospecha GES Diabetes Mellitus.");
+            } else if (gli >= 100) {
+              condGli.value = "100-125: Indica PTGO";
+              mensajesMet.push("Glicemia 100–125 mg/dL: Indicar prueba de tolerancia a la glucosa oral (PTGO).");
+            } else {
+              condGli.value = "Normal (<100 mg/dL)";
+            }
+          }
+
+          if (!isNaN(col) && col > 0) {
+            if (col >= 240) {
+              condCol.value = ">=240: Confirmación DLP";
+              mensajesMet.push("Colesterol >= 240 mg/dL: Referir a confirmación diagnóstica de Dislipidemia.");
+            } else if (col >= 200) {
+              condCol.value = "200-239: Consejería";
+              mensajesMet.push("Colesterol 200–239 mg/dL: Realizar consejería en alimentación saludable y actividad física.");
+            } else {
+              condCol.value = "Normal (<200 mg/dL)";
+            }
+          }
+
+          if (mensajesMet.length > 0) {
+            alertaMet.classList.remove("hidden");
+            alertaMet.className = "p-2 rounded border text-xs font-medium bg-amber-50 border-amber-400 text-amber-900";
+            alertaMet.textContent = "⚠️ " + mensajesMet.join(" | ");
+          } else {
+            alertaMet.classList.add("hidden");
+          }
+
+          // 5. Alerta Climaterio (si aplica)
+          if (aplicaClimaterio) {
+            const triste = document.getElementById("empa-clim-triste")?.checked;
+            const interes = document.getElementById("empa-clim-interes")?.checked;
+            const dosSem = document.getElementById("empa-clim-2sem")?.checked;
+            const alertaClim = document.getElementById("empa-alerta-climaterio");
+            if (alertaClim) {
+              if ((triste || interes) && dosSem) {
+                alertaClim.classList.remove("hidden");
+                alertaClim.className = "p-2 rounded border text-xs font-medium bg-red-50 border-red-400 text-red-900";
+                alertaClim.textContent = "⚠️ Tamizaje Emocional Positivo (> 2 semanas + síntoma afectivo): Referir a Médico como sospecha de Depresión Mayor.";
+              } else if (triste || interes) {
+                alertaClim.classList.remove("hidden");
+                alertaClim.className = "p-2 rounded border text-xs font-medium bg-amber-50 border-amber-400 text-amber-900";
+                alertaClim.textContent = "⚠️ Presenta síntoma presuntivo de depresión: Referir a evaluación médica.";
+              } else {
+                alertaClim.classList.add("hidden");
+              }
+            }
+          }
+
+          guardarBorradorFormularioActual();
+        };
+
+        cuerpo.querySelectorAll("input, select").forEach(el => {
+          el.addEventListener("input", calcularEMPA);
+          el.addEventListener("change", calcularEMPA);
+        });
+        calcularEMPA();
       // =====================================================================
       // 4. INSTRUMENTO: ERUPD (PIE DIABÉTICO)
       // =====================================================================
@@ -4924,25 +5942,31 @@ function crearDatosActualesLimpios(tipoControl = "Control Cardiovascular (PSCV)"
         };
 
         // 2. Si el formulario EMPAM ya está abierto en pantalla, rellenar sus casillas en vivo
-        const inputUnipodal = document.querySelector('[data-f="unipodal"]');
+        const inputUniDer = document.querySelector('[data-f="unipodalDer"]');
+        const inputUniIzq = document.querySelector('[data-f="unipodalIzq"]');
         const inputTug = document.querySelector('[data-f="tug"]');
 
-        if (inputUnipodal || inputTug) {
-          if (inputUnipodal && textoUnipodal) {
-            inputUnipodal.value = textoUnipodal;
-            inputUnipodal.classList.remove("bg-white");
-            inputUnipodal.classList.add("bg-emerald-50", "font-bold", "text-emerald-900");
+        if (inputUniDer || inputUniIzq || inputTug) {
+          if (inputUniDer && derFinal !== undefined) {
+            inputUniDer.value = derFinal;
+            inputUniDer.classList.remove("bg-white");
+            inputUniDer.classList.add("bg-emerald-50", "font-bold", "text-emerald-900");
+          }
+          if (inputUniIzq && izqFinal !== undefined) {
+            inputUniIzq.value = izqFinal;
+            inputUniIzq.classList.remove("bg-white");
+            inputUniIzq.classList.add("bg-emerald-50", "font-bold", "text-emerald-900");
           }
           if (inputTug && tugNumero !== "") {
             inputTug.value = tugNumero;
             inputTug.classList.remove("bg-white");
             inputTug.classList.add("bg-emerald-50", "font-bold", "text-emerald-900");
+            inputTug.dispatchEvent(new Event("input"));
           }
           if (typeof guardarBorradorFormularioActual === "function") {
             guardarBorradorFormularioActual();
           }
         } else if (typeof abrirFormularioClinico === "function") {
-          // 3. Si EMPAM estaba cerrado, abrirlo automáticamente con los tiempos ya cargados
           abrirFormularioClinico("form-empam");
         }
 
